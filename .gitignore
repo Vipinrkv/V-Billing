@@ -1,0 +1,49 @@
+# Environment
+venv/
+env/
+.env
+
+# Google API Credentials (NEVER COMMIT)
+credentials.json
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Gradle & Build Artifacts
+gradle-8.2/
+gradle-8.2-bin.zip
+android_app/.gradle/
+android_app/app/build/
+android_app/build/
+.demo_data.json
+scratch/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Logs
+*.log
