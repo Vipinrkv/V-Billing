@@ -7,7 +7,6 @@ import json
 import os
 import certifi
 from datetime import datetime
-import streamlit as st
 
 # Auto-fix invalid system CA bundle path on Windows
 for ca_var in ['CURL_CA_BUNDLE', 'REQUESTS_CA_BUNDLE', 'SSL_CERT_FILE']:
@@ -31,9 +30,8 @@ class GoogleSheetsDB:
         self._authenticated = False
         self._spreadsheet_name = None
     
-    @st.cache_resource
-    def _get_client(_self):
-        """Cached client creation"""
+    def _get_client(self):
+        """Client creation without external framework dependency"""
         try:
             # Check environment variable
             env_creds = os.getenv("GOOGLE_CREDENTIALS_JSON")
@@ -49,9 +47,9 @@ class GoogleSheetsDB:
                     print(f"Failed to authenticate with GOOGLE_CREDENTIALS_JSON: {env_err}")
             
             # Fallback to credentials.json file
-            if os.path.exists(_self.credentials_file):
+            if os.path.exists(self.credentials_file):
                 creds = Credentials.from_service_account_file(
-                    _self.credentials_file, 
+                    self.credentials_file, 
                     scopes=SCOPES
                 )
                 return gspread.authorize(creds)
@@ -62,21 +60,26 @@ class GoogleSheetsDB:
     
     def authenticate(self):
         """Authenticate with Google Sheets"""
-        if not self._authenticated:
+        if not self._authenticated or self.client is None:
             self.client = self._get_client()
             self._authenticated = self.client is not None
         return self._authenticated
     
-    @st.cache_resource
-    def _get_spreadsheet(_self, spreadsheet_name):
-        """Cached spreadsheet creation"""
+    def _get_spreadsheet(self, spreadsheet_name):
+        """Spreadsheet creation or opening"""
         try:
-            return _self.client.open(spreadsheet_name)
+            return self.client.open(spreadsheet_name)
         except gspread.exceptions.SpreadsheetNotFound:
-            return _self.client.create(spreadsheet_name)
+            return self.client.create(spreadsheet_name)
+        except Exception as e:
+            print(f"Error opening spreadsheet {spreadsheet_name}: {e}")
+            return None
     
     def create_or_get_spreadsheet(self, spreadsheet_name="V-Billings-DB"):
         """Create or get existing spreadsheet"""
+        if self.client is None:
+            if not self.authenticate():
+                return None
         if self.spreadsheet is None or self._spreadsheet_name != spreadsheet_name:
             self.spreadsheet = self._get_spreadsheet(spreadsheet_name)
             self._spreadsheet_name = spreadsheet_name
@@ -86,6 +89,8 @@ class GoogleSheetsDB:
         """Create a new worksheet and initialize headers if it's new"""
         if self.spreadsheet is None:
             self.create_or_get_spreadsheet("V-Billings-DB")
+        if self.spreadsheet is None:
+            return None
         try:
             worksheet = self.spreadsheet.worksheet(sheet_name)
         except gspread.exceptions.WorksheetNotFound:
@@ -95,6 +100,9 @@ class GoogleSheetsDB:
                     worksheet.insert_row(headers, 1)
                 except Exception as e:
                     print(f"Failed to insert headers: {e}")
+        except Exception as e:
+            print(f"Worksheet creation error: {e}")
+            return None
         return worksheet
     
     def setup_users_sheet(self):
@@ -111,9 +119,9 @@ class GoogleSheetsDB:
     def add_user(self, email, full_name, business_name, password_hash):
         """Add new user to database"""
         try:
-            if self.spreadsheet is None:
-                self.create_or_get_spreadsheet("V-Billings-DB")
             worksheet = self.setup_users_sheet()
+            if not worksheet:
+                return False
             data = [email, full_name, business_name, password_hash, datetime.now().isoformat(), ""]
             worksheet.append_row(data)
             return True
@@ -121,11 +129,12 @@ class GoogleSheetsDB:
             print(f"Error adding user: {e}")
             return False
     
-    @st.cache_data(ttl=300)
-    def get_user(_self, email):
+    def get_user(self, email):
         """Get user by email"""
         try:
-            worksheet = _self.setup_users_sheet()
+            worksheet = self.setup_users_sheet()
+            if not worksheet:
+                return None
             cell = worksheet.find(email)
             if cell:
                 row = worksheet.row_values(cell.row)
@@ -147,6 +156,8 @@ class GoogleSheetsDB:
         """Check if user exists"""
         try:
             worksheet = self.setup_users_sheet()
+            if not worksheet:
+                return False
             cell = worksheet.find(email)
             return cell is not None
         except gspread.exceptions.CellNotFound:
@@ -157,11 +168,11 @@ class GoogleSheetsDB:
     
     def add_bill(self, bill_id, user_email, bill_number, client_name, client_email, 
                  amount, description, due_date, items_json):
-        """Add new bill to database"""
+        """Add new bill to Google Sheets database"""
         try:
-            if self.spreadsheet is None:
-                self.create_or_get_spreadsheet("V-Billings-DB")
             worksheet = self.setup_bills_sheet()
+            if not worksheet:
+                return False
             
             data = [
                 str(bill_id),
@@ -178,7 +189,6 @@ class GoogleSheetsDB:
             ]
             
             worksheet.append_row(data)
-            st.cache_data.clear()
             return True
         except Exception as e:
             print(f"Error adding bill: {e}")
@@ -186,13 +196,12 @@ class GoogleSheetsDB:
             traceback.print_exc()
             return False
     
-    @st.cache_data(ttl=60)
-    def get_user_bills(_self, user_email=None):
+    def get_user_bills(self, user_email=None):
         """Get all bills from database"""
         try:
-            if _self.spreadsheet is None:
-                _self.create_or_get_spreadsheet("V-Billings-DB")
-            worksheet = _self.setup_bills_sheet()
+            worksheet = self.setup_bills_sheet()
+            if not worksheet:
+                return []
             
             all_values = worksheet.get_all_values()
             if not all_values or len(all_values) <= 1:
@@ -225,14 +234,14 @@ class GoogleSheetsDB:
             return bills
         except Exception as e:
             print(f"Error getting user bills: {e}")
-            import traceback
-            traceback.print_exc()
             return []
 
     def update_user_last_login(self, email):
         """Update last login timestamp"""
         try:
             worksheet = self.setup_users_sheet()
+            if not worksheet:
+                return False
             cell = worksheet.find(email)
             if cell:
                 worksheet.update_cell(cell.row, 6, datetime.now().isoformat())
@@ -245,11 +254,9 @@ class GoogleSheetsDB:
     def recreate_tables(self):
         """Verify or recreate sheet headers"""
         try:
-            if self.spreadsheet is None:
-                self.create_or_get_spreadsheet("V-Billings-DB")
+            self.create_or_get_spreadsheet("V-Billings-DB")
             self.setup_users_sheet()
             self.setup_bills_sheet()
-            st.cache_data.clear()
             return True
         except Exception as e:
             print(f"Error recreating tables: {e}")

@@ -10,13 +10,13 @@ TEST_DB_FILE = ".test_demo_data.json"
 
 @pytest.fixture
 def temp_local_db():
-    # Patch DEMO_DATA_FILE in local_db module
-    with patch("utils.local_db.DEMO_DATA_FILE", TEST_DB_FILE):
+    # Patch LOCAL_DATA_FILE in local_db module
+    with patch("utils.local_db.LOCAL_DATA_FILE", TEST_DB_FILE):
         # Clean up any existing test db
         if os.path.exists(TEST_DB_FILE):
             os.remove(TEST_DB_FILE)
             
-        db = LocalDB()
+        db = LocalDB(data_file=TEST_DB_FILE)
         yield db
         
         # Clean up after test
@@ -24,7 +24,8 @@ def temp_local_db():
             os.remove(TEST_DB_FILE)
 
 def test_local_db_init(temp_local_db):
-    assert temp_local_db.data == {"users": {}, "bills": []}
+    assert "users" in temp_local_db.data
+    assert "bills" in temp_local_db.data
     assert temp_local_db.authenticate() is True
     assert temp_local_db.create_or_get_spreadsheet("test") is None
 

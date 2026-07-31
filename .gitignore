@@ -34,7 +34,10 @@ gradle-8.2-bin.zip
 android_app/.gradle/
 android_app/app/build/
 android_app/build/
+# Local data and invoices
 .demo_data.json
+v_billings_data.json
+invoices/
 scratch/
 
 # IDE

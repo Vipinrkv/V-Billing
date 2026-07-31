@@ -43,7 +43,7 @@ def build_android_apk():
     if os.path.exists(apk_src):
         shutil.copy(apk_src, out_apk)
         print("\n===========================================")
-        print(f"SUCCESS! APK Generated: {os.path.abspath(out_apk)}")
+        print(f"SUCCESS! APK Updated: {os.path.abspath(out_apk)}")
         print(f"Size: {os.path.getsize(out_apk) / (1024*1024):.2f} MB")
         print("===========================================")
         return True

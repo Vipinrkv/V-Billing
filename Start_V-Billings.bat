@@ -1,20 +1,29 @@
 @echo off
-title V-Billings - One Click Start
+setlocal enabledelayedexpansion
+title V-Billings - Application Launcher
 cd /d "%~dp0"
+
 echo ===========================================
-echo        Starting V-Billings App...
+echo   Starting V-Billings Mobile App (Kivy)
 echo ===========================================
 echo.
 
-if not exist venv\Scripts\python.exe (
-    echo [!] Virtual environment not found. Setting up now...
+if not exist "venv\Scripts\python.exe" (
+    echo [!] Virtual environment not found in .\venv.
+    echo [!] Creating virtual environment now...
     python -m venv venv
-    call venv\Scripts\activate.bat
-    pip install -r requirements.txt
+    if errorlevel 1 (
+        echo [ERROR] Failed to create virtual environment.
+        pause
+        exit /b 1
+    )
 )
 
-echo [*] Launching Streamlit server...
-start "" "http://localhost:8501"
-".\venv\Scripts\python.exe" -m streamlit run app.py
+echo [*] Launching V-Billings application window...
+".\venv\Scripts\python.exe" main.py
 
-pause
+if errorlevel 1 (
+    echo.
+    echo [!] Application exited with code %errorlevel%.
+    pause
+)

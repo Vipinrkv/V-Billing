@@ -2,11 +2,17 @@ package com.vishwakarma.billing;
 
 import android.app.DownloadManager;
 import android.content.Context;
+import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
+import android.print.PrintAttributes;
+import android.print.PrintDocumentAdapter;
+import android.print.PrintManager;
 import android.webkit.CookieManager;
 import android.webkit.DownloadListener;
+import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
 import android.webkit.URLUtil;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
@@ -15,13 +21,16 @@ import android.webkit.WebViewClient;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import org.json.JSONObject;
 
 public class MainActivity extends AppCompatActivity {
 
     private WebView webView;
+    private ValueCallback<Uri[]> filePathCallback;
+    private final static int FILECHOOSER_RESULTCODE = 1;
     
-    // Portal URL
-    private static final String APP_URL = "https://vishwakarma-billings.streamlit.app";
+    // Portal URL - Native Offline Asset
+    private static final String APP_URL = "file:///android_asset/index.html";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -36,14 +45,46 @@ public class MainActivity extends AppCompatActivity {
         webSettings.setDomStorageEnabled(true);
         webSettings.setAllowFileAccess(true);
         webSettings.setAllowContentAccess(true);
+        webSettings.setAllowFileAccessFromFileURLs(true);
+        webSettings.setAllowUniversalAccessFromFileURLs(true);
         webSettings.setDatabaseEnabled(true);
         webSettings.setUseWideViewPort(true);
         webSettings.setLoadWithOverviewMode(true);
         webSettings.setBuiltInZoomControls(true);
         webSettings.setDisplayZoomControls(false);
 
+        // Add JavaScript Interface for Native PDF / Print & Cloud Sync Features
+        webView.addJavascriptInterface(new WebAppInterface(this), "AndroidPrint");
+
         webView.setWebViewClient(new WebViewClient());
-        webView.setWebChromeClient(new WebChromeClient());
+        
+        webView.setWebChromeClient(new WebChromeClient() {
+            // For Android 5.0+ File Chooser (Selecting Logo / Attachments)
+            @Override
+            public boolean onShowFileChooser(WebView webView, ValueCallback<Uri[]> filePathCallback, WebChromeClient.FileChooserParams fileChooserParams) {
+                if (MainActivity.this.filePathCallback != null) {
+                    MainActivity.this.filePathCallback.onReceiveValue(null);
+                }
+                MainActivity.this.filePathCallback = filePathCallback;
+
+                Intent intent = fileChooserParams.createIntent();
+                try {
+                    startActivityForResult(intent, FILECHOOSER_RESULTCODE);
+                } catch (Exception e) {
+                    try {
+                        Intent fallbackIntent = new Intent(Intent.ACTION_GET_CONTENT);
+                        fallbackIntent.addCategory(Intent.CATEGORY_OPENABLE);
+                        fallbackIntent.setType("image/*");
+                        startActivityForResult(Intent.createChooser(fallbackIntent, "Select Logo Image"), FILECHOOSER_RESULTCODE);
+                    } catch (Exception ex) {
+                        MainActivity.this.filePathCallback = null;
+                        Toast.makeText(MainActivity.this, "Cannot open file chooser: " + ex.getMessage(), Toast.LENGTH_LONG).show();
+                        return false;
+                    }
+                }
+                return true;
+            }
+        });
 
         // Handle File / PDF Downloads
         webView.setDownloadListener(new DownloadListener() {
@@ -84,11 +125,69 @@ public class MainActivity extends AppCompatActivity {
     }
 
     @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == FILECHOOSER_RESULTCODE) {
+            if (filePathCallback == null) return;
+            filePathCallback.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(resultCode, data));
+            filePathCallback = null;
+        } else {
+            super.onActivityResult(requestCode, resultCode, data);
+        }
+    }
+
+    @Override
     public void onBackPressed() {
         if (webView != null && webView.canGoBack()) {
             webView.goBack();
         } else {
             super.onBackPressed();
+        }
+    }
+
+    // Native JavaScript Interface Class
+    public class WebAppInterface {
+        Context mContext;
+
+        WebAppInterface(Context c) {
+            mContext = c;
+        }
+
+        @JavascriptInterface
+        public void printInvoice(String docName) {
+            runOnUiThread(() -> {
+                try {
+                    PrintManager printManager = (PrintManager) getSystemService(Context.PRINT_SERVICE);
+                    String jobName = (docName != null && !docName.isEmpty()) ? docName : "Vishwakarma_Invoice_" + System.currentTimeMillis();
+                    PrintDocumentAdapter printAdapter = webView.createPrintDocumentAdapter(jobName);
+                    if (printManager != null) {
+                        printManager.print(jobName, printAdapter, new PrintAttributes.Builder().build());
+                    }
+                } catch (Exception e) {
+                    Toast.makeText(mContext, "Print Error: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void syncToCloud(String billJsonStr, String callbackFn) {
+            new Thread(() -> {
+                try {
+                    JSONObject billObj = new JSONObject(billJsonStr);
+                    JSONObject res = GoogleSheetsSyncUtil.syncInvoice(MainActivity.this, billObj);
+                    String billId = billObj.optString("bill_id", "");
+                    boolean success = res.optBoolean("success", false);
+                    String errorMsg = res.optString("error", "");
+                    
+                    runOnUiThread(() -> {
+                        if (webView != null) {
+                            String escapedErr = errorMsg.replace("'", "\\'");
+                            webView.evaluateJavascript("if (typeof " + callbackFn + " === 'function') { " + callbackFn + "(" + success + ", '" + billId + "', '" + escapedErr + "'); }", null);
+                        }
+                    });
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }).start();
         }
     }
 }

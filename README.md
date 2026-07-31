@@ -1,280 +1,192 @@
-# V-Billings - Professional Billing System
+# V-Billings - Vishwakarma Enterprises Billing Portal 💼✨
 
-A beautiful, modern billing system built with Python, Streamlit, Google Authentication, and Google Sheets.
-
-## Features
-
-✨ **Key Features:**
-
-- 🔐 User Authentication (Register & Login)
-- 📝 Create Professional Bills
-- 💰 Track Bill Amounts & Dates
-- 📊 Dashboard with Statistics
-- 👁️ Review & Filter Bills
-- 💾 Download Bills as PDF
-- 📱 Responsive Design with Glowing Blue Theme
-- 💎 Dark & Light Blue Theme with Glowing Effects
-
-## Project Structure
-
-```
-V-Billings/
-├── app.py                 # Main Streamlit application
-├── requirements.txt       # Python dependencies
-├── credentials.json       # Google API credentials (you need to create this)
-├── README.md             # This file
-└── utils/
-    ├── __init__.py
-    ├── auth.py           # Authentication logic
-    ├── database.py       # Google Sheets database operations
-    ├── dashboard.py      # Dashboard and bill management
-    ├── billing.py        # PDF generation
-    └── styles.py         # Custom styling and themes
-```
-
-## Installation & Setup
-
-### Prerequisites
-
-- Python 3.8 or higher
-- Google Cloud Project with Sheets API enabled
-- Git (optional)
-
-### Step 1: Clone/Download the Project
-
-```bash
-cd "c:\Users\Vipin\OneDrive\Desktop\WebAplications\V-Billings"
-```
-
-### Step 2: Create Virtual Environment
-
-```bash
-# Using venv
-python -m venv venv
-
-# Activate virtual environment
-# On Windows:
-venv\Scripts\activate
-# On macOS/Linux:
-source venv/bin/activate
-```
-
-### Step 3: Install Dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
-### Step 4: Setup Google Sheets API
-
-1. **Create a Google Cloud Project:**
-   - Go to [Google Cloud Console](https://console.cloud.google.com/)
-   - Create a new project
-   - Enable the **Google Sheets API** and **Google Drive API**
-
-2. **Create a Service Account:**
-   - Go to **APIs & Services** > **Credentials**
-   - Click **Create Credentials** > **Service Account**
-   - Fill in the details and create
-   - Go to the created service account
-   - Click **Keys** > **Add Key** > **Create New Key**
-   - Choose **JSON** format and download the file
-
-3. **Place Credentials File:**
-   - Rename the downloaded JSON file to `credentials.json`
-   - Place it in the root directory: `c:\Users\Vipin\OneDrive\Desktop\WebAplications\V-Billings\`
-
-4. **Share Google Sheets with Service Account:**
-   - Open the JSON file and copy the `client_email` value
-   - Create a new Google Sheet for testing (or use existing)
-   - Share it with the service account email with edit permissions
-   - Update the spreadsheet name in the app if needed (defaults to "V-Billings-DB")
-
-### Step 5: Run the Application
-
-You can run the app in any of the following ways:
-
-#### Option A: Quick Launchers (Recommended)
-- **Double click `run.bat`** in file explorer, OR
-- **Run in PowerShell:**
-  ```powershell
-  .\run.ps1
-  ```
-
-#### Option B: Direct PowerShell Command
-If `streamlit` is inside your virtual environment and not in your global system PATH, run:
-```powershell
-.\venv\Scripts\python.exe -m streamlit run app.py
-```
-Or activate the virtual environment first:
-```powershell
-.\venv\Scripts\Activate.ps1
-streamlit run app.py
-```
-
-The application will open in your default browser at `http://localhost:8501`
-
-## Usage Guide
-
-### 1. Home Page
-
-- Choose **Login** or **Register** option
-- The system features a beautiful glowing blue theme
-
-### 2. Registration
-
-Fill in the following details:
-
-- **Email Address:** Your email (must be valid)
-- **Full Name:** Your full name
-- **Business Name:** Your company/business name
-- **Password:** At least 6 characters (strong recommended)
-- **Confirm Password:** Must match the password
-
-### 3. Login
-
-- Use your registered email and password
-- You'll be redirected to the dashboard on successful login
-
-### 4. Dashboard Overview
-
-- View total bills, total amount, and active bills
-- See recent bills in a list format
-
-### 5. Create Bill
-
-1. Enter bill details:
-   - Bill Number (auto-generated or custom)
-   - Client Name and Email
-   - Total Amount
-   - Due Date
-   - Description
-2. Add bill items with:
-   - Item description
-   - Quantity
-   - Rate per unit
-   - Amount (auto-calculated)
-3. Click **Create Bill** to save
-
-### 6. Review Bills
-
-- View all your bills in a filterable list
-- Filter by status (Active, Paid, Overdue)
-- Search by bill number or client name
-- Click on a bill to expand and view details
-- See itemized breakdown
-
-### 7. Download Bill
-
-1. Select a bill from the dropdown
-2. Review the bill preview
-3. Click **Download as PDF** to get the PDF file
-
-- PDF includes all bill details, items, and professional formatting
-
-## Customization
-
-### Change Theme Colors
-
-Edit `app.py` and modify the CSS variables in the `apply_theme()` function:
-
-```python
---primary-blue: #00B8E6;      # Change primary color
---dark-blue: #001F3F;         # Change dark background
---light-blue: #87CEEB;        # Change light accent
-```
-
-### Change Spreadsheet Name
-
-In `utils/dashboard.py` and `utils/auth.py`, change:
-
-```python
-db.create_or_get_spreadsheet("V-Billings-DB")  # Change this name
-```
-
-### Modify Bill PDF Layout
-
-Edit `utils/billing.py` to customize the PDF generation, colors, fonts, and layout.
-
-## Troubleshooting
-
-### "Database connection failed"
-
-- ✅ Verify `credentials.json` is in the root directory
-- ✅ Check that the service account email has access to the Google Sheet
-- ✅ Ensure Google Sheets API is enabled in Google Cloud Console
-
-### "User not found" error
-
-- ✅ Make sure you've registered first before trying to login
-- ✅ Use the exact email you registered with
-
-### PDF Download fails
-
-- ✅ Check that reportlab is installed: `pip install reportlab`
-- ✅ Ensure bill has valid items with prices
-
-### Port already in use
-
-```bash
-streamlit run app.py --server.port 8502
-```
-
-## Data Storage
-
-All data is stored in Google Sheets:
-
-- **Users Sheet:** Stores user credentials and profile information
-- **Bills Sheet:** Stores bill data, items, and status information
-
-No local database is required! Your data is automatically synced to Google Sheets.
-
-## Security Notes
-
-⚠️ **Important:**
-
-- **Never share** your `credentials.json` file
-- **Never commit** it to version control
-- Add `credentials.json` to `.gitignore` if using Git
-- Passwords are hashed using SHA-256 before storage
-- Always use HTTPS in production
-
-## Future Enhancements
-
-Potential features to add:
-
-- 📧 Email bill directly to clients
-- 💳 Payment integration
-- 📊 Advanced analytics and reports
-- 🔔 Email notifications
-- 👥 Multi-user team accounts
-- 🌍 Multi-currency support
-- 📱 Mobile app version
-
-## Support & Issues
-
-If you encounter any issues:
-
-1. Check the terminal for error messages
-2. Verify all dependencies are installed
-3. Ensure `credentials.json` is properly set up
-4. Delete Streamlit cache: `streamlit cache clear`
-5. Restart the application
-
-## License
-
-This project is provided as-is for educational and commercial use.
-
-## Version
-
-**V-Billings v1.0**
-
-- Initial release
-- Core billing features
-- Google Sheets integration
-- PDF export
-- Dark theme with glowing blue
+A high-performance, mobile-friendly, **100% offline-first** billing and invoice management application for **Vishwakarma Enterprises** built with **Python, Kivy, and KivyMD**. Features automatic background **Google Sheets synchronization**, **local PDF invoice generation**, and **zero external web server reliance**.
 
 ---
 
-**Happy Billing! 💼✨**
+## 🌟 Key Capabilities
+
+- 📱 **Mobile-Friendly Material Design (KivyMD)**: Modern UI designed for touchscreens and desktop screens alike using a Dark Stellar palette (Cyan `#00E5FF`, Light Blue `#0066FF`, Dark Navy `#030712`).
+- ⚡ **100% Offline-First Data Storage**: Saves invoices, customer data, dynamic item lists, and business header settings directly to local file storage (`v_billings_data.json`). Runs completely standalone without internet connection or external servers.
+- ☁️ **Background Google Sheets Cloud Sync**: Automatically uploads unsynced offline invoices to Google Sheets in a non-blocking background thread when an internet connection is available.
+- 📝 **Dynamic Furniture Line Items & Measurements**: Custom line item entry supporting categories (Kitchen, Bedroom 1, Bedroom 2, Other), length/width/depth measurement remarks (e.g. `10.5 X 1.5 X 2no. = 31.5sqft`), and real-time total calculations in INR (₹).
+- 🖨️ **Local PDF Invoice Generation**: Generates official print-ready PDF invoices using ReportLab stored in the local `invoices/` directory. Includes company header logo, customer info, itemized table, total summary, and signature block.
+- ⚙️ **Official Business Header Customization**: Configurable proprietor names (Ramkishor Vishwakarma), contact numbers (9096656918 / 9075930480), taglines, address, and header mantras (`|| Shree Ganeshay Namaha ||`).
+
+---
+
+## 📱 Navigation & App Screens
+
+```text
+┌────────────────────────────────────────────────────────┐
+│             Vishwakarma Enterprises                    │
+│             Billing & Invoice Portal                   │
+├────────────────────────────────────────────────────────┤
+│ [📊 Overview] [📝 Create Bill] [👁️ Review] [⚙️ Settings]│
+└────────────────────────────────────────────────────────┘
+```
+
+1. **📊 Overview / Dashboard Screen**:
+   - Total Invoice count, Total Billed Revenue, and Offline Pending Sync counter.
+   - Quick action button for manual cloud synchronization.
+   - Recent Invoices list with live status indicators (🟢 Synced vs 🟠 Offline Saved).
+
+2. **📝 Create Bill Screen**:
+   - Customer details input (Name, Contact Phone Number, Invoice Date, Special Notes).
+   - Dynamic line items manager: Add (+ Item) and Remove (🗑️) item rows.
+   - Dynamic item fields: Category, Item Description, Measurement Remark, Price (₹).
+   - Real-time Total calculation.
+   - Action: **"💾 Save Invoice (Offline & Sync)"**.
+
+3. **👁️ Review & Search Screen**:
+   - Search bar (filter by Customer Name, Invoice Number, or Phone Number).
+   - Filter tabs: `All`, `Offline`, `Synced`.
+   - Action buttons per invoice: **"Export PDF"** & **"Sync Now"**.
+
+4. **⚙️ Settings & Sync Manager Screen**:
+   - System Storage Mode & Google Sheets credential status.
+   - Unsynced queue counter & manual cloud sync trigger.
+   - Official Header Details customization form.
+   - Storage verification and repair tools.
+
+---
+
+## 📂 Project Directory Structure
+
+```text
+V-Billings/
+├── main.py                     # Main KivyMD application entry point
+├── app.py                      # Application launcher script
+├── requirements.txt            # Python dependencies (Kivy, KivyMD, ReportLab, gspread)
+├── credentials.json            # Optional Google Sheets API service account key
+├── v_billings_data.json        # Offline file database (JSON format)
+├── Start_V-Billings.bat        # One-click Windows batch launcher
+├── run.bat                     # Windows batch runner with auto-dependency check
+├── run.ps1                     # PowerShell runner
+│
+├── ui/                         # KivyMD User Interface Screens
+│   ├── dashboard_screen.py     # Overview screen & metric cards
+│   ├── create_bill_screen.py    # Form for adding invoices & line items
+│   ├── review_bills_screen.py   # Searchable invoice history & PDF exporter
+│   └── settings_screen.py      # Enterprise header details & sync manager
+│
+├── utils/                      # Core Logic & Backend Services
+│   ├── local_db.py             # Offline JSON file storage repository
+│   ├── sync_service.py         # Non-blocking background thread sync service
+│   ├── database.py             # Google Sheets API client (gspread)
+│   ├── db_factory.py           # Database provider
+│   └── billing.py              # Local ReportLab PDF generator
+│
+├── invoices/                   # Generated PDF invoice files
+├── assets/                     # App logo & signature graphics
+├── fonts/                      # DejaVu TrueType Unicode fonts
+└── tests/                      # Verification and unit test suite
+```
+
+---
+
+## 🚀 Installation & Quick Start
+
+### Prerequisites
+- Python 3.8 to 3.11
+- Windows / macOS / Linux
+
+### Step 1: Clone / Navigate to Project Directory
+```powershell
+cd "c:\Users\Vipin\OneDrive\Desktop\WebAplications\V-Billings"
+```
+
+### Step 2: Set Up Virtual Environment & Install Dependencies
+```powershell
+# Create virtual environment
+python -m venv venv
+
+# Activate virtual environment (Windows)
+.\venv\Scripts\activate
+
+# Install requirements
+pip install -r requirements.txt
+```
+
+### Step 3: Launch Application
+
+#### Option A: One-Click Launcher (Recommended)
+Double-click **`Start_V-Billings.bat`** in File Explorer.
+
+#### Option B: Command Line
+```powershell
+python main.py
+```
+
+---
+
+## ☁️ Google Sheets Synchronization (Optional)
+
+1. Create a Service Account in [Google Cloud Console](https://console.cloud.google.com/) and enable the **Google Sheets API** & **Google Drive API**.
+2. Download the JSON key file, rename it to `credentials.json`, and place it in the project root directory.
+3. Open or create a Google Sheet named **`V-Billings-DB`** and share it with the service account email.
+4. When online, click **"Sync Cloud"** inside the app or let the automatic background sync upload offline invoices seamlessly!
+
+---
+
+## 🔧 Troubleshooting
+
+### Missing Kivy / KivyMD Module
+If `ModuleNotFoundError: No module named 'kivy'` appears when running `main.py`, launch using `Start_V-Billings.bat`. It automatically detects missing packages and installs them into the `venv` virtual environment.
+
+### PostgreSQL TLS CA Bundle Error
+If `pip` throws `Could not find a suitable TLS CA certificate bundle, invalid path: PostgreSQL\...\ca-bundle.crt`:
+The batch scripts `Start_V-Billings.bat` and `run.bat` automatically fix invalid `CURL_CA_BUNDLE` environment variables using `certifi`.
+
+---
+
+## 🧪 Testing
+
+Run the offline database and PDF generator unit tests:
+```powershell
+.\venv\Scripts\python.exe tests/test_offline_and_sync.py
+```
+
+---
+
+## 📦 Android APK Releases & Version History
+
+Pre-compiled Android APK binaries (`Vishwakarma-Billing.apk`) are located in the repository root directory.
+
+| Version | Release Date | Target OS | Key Enhancements & Changes |
+| :--- | :--- | :--- | :--- |
+| **`v1.0.0`** | July 2026 | Android 7.0+ (API 24+) | Initial migration from Streamlit web app to KivyMD native Android. Offline JSON saving & ReportLab PDF generator. |
+| **`v1.1.0`** | July 2026 | Android 7.0+ (API 24+) | Mobile screen auto-scaling & exact 8-hex color theme integration (`#0D47A1`, `#2196F3`, `#90CAF9`, `#E3F2FD`, `#2C5EAD`, `#1591DC`, `#4BB8FA`, `#C4E2F5`). |
+| **`v1.2.0`** *(Current)* | July 2026 | Android 7.0+ (API 24+) | **Bi-Directional Cloud Sync** (Push & Pull from Google Sheets), **Full Invoice Details Modal Viewer**, **Structured Recent Invoices**, **Leading Input Field Icons**, and **Auto-Refreshing Tab Navigation**. |
+
+### 🛠️ Building APK from Source
+To build the latest APK locally using Gradle:
+```powershell
+python build_apk.py
+```
+
+---
+
+## 💡 Next Updates Suggestions & Future Roadmap
+
+Here are recommended features and enhancements for future application releases (**v1.3+**):
+
+1. 🖨️ **Direct Bluetooth / Thermal Receipt Printing (ESC/POS)**:
+   - Print instant receipts directly to 2-inch and 3-inch wireless Bluetooth thermal handheld printers without needing to save or open PDF files first.
+2. 📲 **WhatsApp One-Click Invoice Sharing**:
+   - Add a direct "Share via WhatsApp" button on invoice cards to send instant PDF links or itemized text billing summaries to the customer's mobile number (`https://wa.me/`).
+3. 📊 **Visual Monthly Revenue Analytics & Category Charts**:
+   - Interactive charts showing revenue trends over time, top furniture categories (Kitchen vs Bedroom vs Custom Furniture), and payment status metrics.
+4. 💾 **Automated Excel / CSV Data Export**:
+   - One-click export of complete billing records to CSV / Excel format for tax filing (GST) and accounting tools.
+5. 🔔 **Outstanding Payment & Due Date Tracker**:
+   - Track payment status (Paid, Partial, Outstanding) with automatic follow-up notification reminders for unpaid invoices.
+
+---
+
+## 📜 License & Business Contact
+
+Developed for **Vishwakarma Enterprises**  
+**Proprietor:** Ramkishor Vishwakarma  
+**Phone:** 📞 9096656918 / 9075930480  
+**Address:** Sr. No. 48/13/3, Shrinagar, Opp. Sajangad Transformer, Rahatani Road, Rahatani, Pune - 411017  

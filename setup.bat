@@ -38,9 +38,7 @@ echo    - Download JSON credentials
 echo    - Save as 'credentials.json' in this folder
 echo.
 echo 2. Run the application:
-echo    streamlit run app.py
-echo.
-echo 3. Access at: http://localhost:8501
+echo    Start_V-Billings.bat (or python main.py)
 echo.
 echo.
 pause

@@ -1,9 +1,10 @@
 # utils/db_factory.py
 import os
-import json
-import streamlit as st
 from utils.database import GoogleSheetsDB
 from utils.local_db import LocalDB
+
+_local_db_instance = None
+_google_db_instance = None
 
 def is_google_configured():
     """Check if Google Sheets API credentials are configured"""
@@ -14,30 +15,23 @@ def is_google_configured():
     return False
 
 def get_db():
-    """Return the active database client (GoogleSheetsDB or LocalDB)"""
-    # Initialize connection state in session_state if not present
-    if "db_backend" not in st.session_state:
-        if is_google_configured():
-            try:
-                # Attempt to authenticate
-                sheets_db = GoogleSheetsDB()
-                if sheets_db.authenticate():
-                    st.session_state.db_backend = "google"
-                    st.session_state.db_instance = sheets_db
-                else:
-                    st.session_state.db_backend = "local"
-                    st.session_state.db_instance = LocalDB()
-            except Exception as e:
-                print(f"Failed to initialize Google Sheets database: {e}")
-                st.session_state.db_backend = "local"
-                st.session_state.db_instance = LocalDB()
-        else:
-            st.session_state.db_backend = "local"
-            st.session_state.db_instance = LocalDB()
-            
-    return st.session_state.db_instance
+    """Return the primary local offline-first database client"""
+    global _local_db_instance
+    if _local_db_instance is None:
+        _local_db_instance = LocalDB()
+    return _local_db_instance
+
+def get_google_db():
+    """Return Google Sheets DB client if configured, otherwise None"""
+    global _google_db_instance
+    if is_google_configured():
+        if _google_db_instance is None:
+            _google_db_instance = GoogleSheetsDB()
+        return _google_db_instance
+    return None
 
 def get_db_mode():
-    """Return friendly name of current DB mode"""
-    backend = st.session_state.get("db_backend", "local")
-    return "Cloud (Google Sheets)" if backend == "google" else "Local/Offline"
+    """Return friendly name of DB status"""
+    if is_google_configured():
+        return "Offline-First (Cloud Enabled)"
+    return "Offline (Local File Storage)"
