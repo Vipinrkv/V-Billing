@@ -211,6 +211,19 @@ class LocalDB:
         if updated:
             self.save_data()
         return updated
+
+    def get_saved_customers(self, user_email=None):
+        """Extract unique customer names and phone numbers from saved bills"""
+        bills = self.get_user_bills(user_email)
+        cust_map = {}
+        for b in bills:
+            name = str(b.get('Client Name', '')).strip()
+            phone = str(b.get('Client Contact/Email', '') or b.get('Client Email', '')).strip()
+            if name:
+                key = name.lower()
+                if key not in cust_map or (not cust_map[key]['phone'] and phone):
+                    cust_map[key] = {'name': name, 'phone': phone}
+        return sorted(list(cust_map.values()), key=lambda x: x['name'].lower())
     
     def set_active_user(self, email):
         """Save active logged-in user email for automatic persistent session"""

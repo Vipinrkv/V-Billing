@@ -74,5 +74,11 @@ def test_local_db_add_and_update_bill():
     assert found_after[0]['subtractive_amount'] == 200.0
     assert found_after[0]['synced'] is False
 
+    # Test get_saved_customers
+    customers = db.get_saved_customers("test@example.com")
+    assert len(customers) == 1
+    assert customers[0]['name'] == "Updated Client"
+    assert customers[0]['phone'] == "9999999999"
+
     if os.path.exists(test_file):
         os.remove(test_file)

@@ -154,6 +154,17 @@ class CreateBillScreen(MDScreen):
             radius=[dp(10)]
         )
 
+        # Customer Quick Select Button
+        cust_btn = MDRectangleFlatButton(
+            text="👤 Select Saved Customer",
+            size_hint_x=1,
+            theme_text_color="Custom",
+            text_color=COLOR_AZURE_BLUE,
+            line_color=COLOR_AZURE_BLUE,
+            on_release=self.open_customer_selection_dialog
+        )
+        info_card.add_widget(cust_btn)
+
         now_str = datetime.now().strftime('%Y%m%d%H%M%S')
         self.bill_num_field = MDTextField(
             text=f"INV-{now_str}",
@@ -171,6 +182,9 @@ class CreateBillScreen(MDScreen):
             icon_left="phone-outline",
             **TEXT_FIELD_KWARGS
         )
+        self.client_name_field.bind(text=self.on_client_name_text_change)
+        self.client_phone_field.bind(text=self.on_client_phone_text_change)
+
         self.notes_field = MDTextField(
             hint_text="Notes / Instructions",
             icon_left="note-text-outline",
@@ -181,6 +195,7 @@ class CreateBillScreen(MDScreen):
         info_card.add_widget(self.client_name_field)
         info_card.add_widget(self.client_phone_field)
         info_card.add_widget(self.notes_field)
+        info_card.height = dp(390)
         form_box.add_widget(info_card)
 
         # Items Section Header & Add Button
@@ -329,6 +344,64 @@ class CreateBillScreen(MDScreen):
         final_total = max(0.0, subtotal - sub_amt)
         self.subtotal_label.text = f"₹{subtotal:,.2f}"
         self.total_label.text = f"₹{final_total:,.2f}"
+
+    def on_client_name_text_change(self, instance, value):
+        if not value or not hasattr(self, 'client_phone_field'): return
+        customers = self.db.get_saved_customers()
+        target = value.strip().lower()
+        for c in customers:
+            if c['name'].lower() == target and c['phone']:
+                if self.client_phone_field.text != c['phone']:
+                    self.client_phone_field.text = c['phone']
+                break
+
+    def on_client_phone_text_change(self, instance, value):
+        if not value or not hasattr(self, 'client_name_field'): return
+        customers = self.db.get_saved_customers()
+        target = value.strip()
+        for c in customers:
+            if c['phone'] and c['phone'].strip() == target:
+                if self.client_name_field.text != c['name']:
+                    self.client_name_field.text = c['name']
+                break
+
+    def open_customer_selection_dialog(self, *args):
+        customers = self.db.get_saved_customers()
+        if not customers:
+            self.show_dialog("No Saved Customers", "No saved customers found in previous bills.")
+            return
+
+        from kivymd.uix.list import MDList, OneLineListItem
+        from kivymd.uix.button import MDFlatButton
+        from kivymd.uix.dialog import MDDialog
+
+        content_list = MDList()
+        for c in customers:
+            display_text = f"👤 {c['name']} (📞 {c['phone']})" if c['phone'] else f"👤 {c['name']}"
+            item = OneLineListItem(
+                text=display_text,
+                on_release=lambda x, cust=c: self.select_customer(cust)
+            )
+            content_list.add_widget(item)
+
+        scroll = MDScrollView(size_hint=(1, None), height=dp(250))
+        scroll.add_widget(content_list)
+
+        self.cust_dialog = MDDialog(
+            title="👤 Select Saved Customer",
+            type="custom",
+            content_cls=scroll,
+            buttons=[
+                MDFlatButton(text="Cancel", on_release=lambda x: self.cust_dialog.dismiss())
+            ]
+        )
+        self.cust_dialog.open()
+
+    def select_customer(self, customer):
+        if hasattr(self, 'cust_dialog') and self.cust_dialog:
+            self.cust_dialog.dismiss()
+        self.client_name_field.text = customer.get('name', '')
+        self.client_phone_field.text = customer.get('phone', '')
 
     def load_bill_for_editing(self, bill):
         self.editing_bill_id = bill.get('Bill ID') or bill.get('Bill Number')

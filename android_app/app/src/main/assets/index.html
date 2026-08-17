@@ -871,12 +871,25 @@
             <div class="card">
                 <h2 id="create-screen-title" style="font-size: 16px; font-weight: 700; color: var(--color-azure-blue); margin-bottom: 12px;">✍️ Create New Invoice</h2>
                 
+                <div class="form-group" id="quick-customer-group" style="display:none; margin-bottom: 10px;">
+                    <div class="input-box">
+                        <i class="mdi mdi-account-search-outline" style="color: var(--color-azure-blue);"></i>
+                        <select id="quick-customer-select" class="form-control" onchange="onQuickCustomerSelect(this.value)" style="padding-left: 40px; cursor: pointer;">
+                            <option value="">👤 -- Quick Select Saved Customer --</option>
+                        </select>
+                    </div>
+                </div>
+
                 <div class="form-group">
-                    <div class="input-box"><i class="mdi mdi-account-outline"></i><input type="text" id="bill-cname" class="form-control" placeholder="Client Name *"></div>
+                    <div class="input-box"><i class="mdi mdi-account-outline"></i><input type="text" id="bill-cname" class="form-control" placeholder="Client Name *" list="customer-names-datalist" oninput="onCustomerNameInput(this.value)" autocomplete="off"></div>
                 </div>
                 <div class="form-group">
-                    <div class="input-box"><i class="mdi mdi-phone-outline"></i><input type="text" id="bill-cphone" class="form-control" placeholder="Client Phone / Email *"></div>
+                    <div class="input-box"><i class="mdi mdi-phone-outline"></i><input type="text" id="bill-cphone" class="form-control" placeholder="Client Phone / Email *" list="customer-phones-datalist" oninput="onCustomerPhoneInput(this.value)" autocomplete="off"></div>
                 </div>
+
+                <!-- Autocomplete Datalists -->
+                <datalist id="customer-names-datalist"></datalist>
+                <datalist id="customer-phones-datalist"></datalist>
 
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;" class="form-group">
                     <div class="input-box"><i class="mdi mdi-barcode"></i><input type="text" id="bill-bnum" class="form-control" placeholder="Invoice Number" readonly></div>
@@ -1185,6 +1198,7 @@
             if (el) el.classList.add('active');
 
             if (tabId === 'overview') renderDashboard();
+            if (tabId === 'create') updateCustomerDatalists();
             if (tabId === 'review') renderReviewList();
             if (tabId === 'settings') loadSettingsUI();
             if (tabId === 'users') loadUserProfileUI();
@@ -1476,7 +1490,97 @@
             });
         }
 
-        // Create Bill Line Items logic
+        // Saved Customer Auto-Remember & Directory Logic
+        function getSavedCustomers() {
+            let customerMap = {};
+            bills.forEach(b => {
+                let name = (b.c_name || '').trim();
+                let phone = (b.c_phone || '').trim();
+                if (name) {
+                    let key = name.toLowerCase();
+                    if (!customerMap[key] || (!customerMap[key].phone && phone)) {
+                        customerMap[key] = { name: name, phone: phone };
+                    }
+                }
+            });
+            return Object.values(customerMap).sort((a, b) => a.name.localeCompare(b.name));
+        }
+
+        function updateCustomerDatalists() {
+            const customers = getSavedCustomers();
+            const namesDatalist = document.getElementById('customer-names-datalist');
+            const phonesDatalist = document.getElementById('customer-phones-datalist');
+            const quickSelect = document.getElementById('quick-customer-select');
+            const quickGroup = document.getElementById('quick-customer-group');
+
+            if (!namesDatalist || !phonesDatalist) return;
+
+            namesDatalist.innerHTML = '';
+            phonesDatalist.innerHTML = '';
+            
+            if (quickSelect) {
+                quickSelect.innerHTML = '<option value="">👤 -- Quick Select Saved Customer --</option>';
+            }
+
+            if (customers.length > 0) {
+                if (quickGroup) quickGroup.style.display = 'block';
+                customers.forEach((c, idx) => {
+                    let opt1 = document.createElement('option');
+                    opt1.value = c.name;
+                    if (c.phone) opt1.label = `📞 ${c.phone}`;
+                    namesDatalist.appendChild(opt1);
+
+                    if (c.phone) {
+                        let opt2 = document.createElement('option');
+                        opt2.value = c.phone;
+                        opt2.label = `👤 ${c.name}`;
+                        phonesDatalist.appendChild(opt2);
+                    }
+
+                    if (quickSelect) {
+                        let opt3 = document.createElement('option');
+                        opt3.value = idx;
+                        opt3.innerText = `👤 ${c.name}${c.phone ? ' (📞 ' + c.phone + ')' : ''}`;
+                        quickSelect.appendChild(opt3);
+                    }
+                });
+            } else {
+                if (quickGroup) quickGroup.style.display = 'none';
+            }
+        }
+
+        function onCustomerNameInput(val) {
+            if (!val) return;
+            const customers = getSavedCustomers();
+            const match = customers.find(c => c.name.toLowerCase() === val.trim().toLowerCase());
+            if (match && match.phone) {
+                const phoneInput = document.getElementById('bill-cphone');
+                if (phoneInput) phoneInput.value = match.phone;
+            }
+        }
+
+        function onCustomerPhoneInput(val) {
+            if (!val) return;
+            const customers = getSavedCustomers();
+            const match = customers.find(c => c.phone && c.phone.trim() === val.trim());
+            if (match && match.name) {
+                const nameInput = document.getElementById('bill-cname');
+                if (nameInput) nameInput.value = match.name;
+            }
+        }
+
+        function onQuickCustomerSelect(indexVal) {
+            if (indexVal === "" || indexVal === undefined || indexVal === null) return;
+            const customers = getSavedCustomers();
+            const selected = customers[parseInt(indexVal)];
+            if (selected) {
+                const nameInput = document.getElementById('bill-cname');
+                const phoneInput = document.getElementById('bill-cphone');
+                if (nameInput) nameInput.value = selected.name || '';
+                if (phoneInput) phoneInput.value = selected.phone || '';
+            }
+        }
+
         // Create Bill Line Items & Subtractive Row logic
         function resetBillNumber() {
             editingBillId = null;
@@ -1659,6 +1763,7 @@
 
                 bills.unshift(newBill);
                 localStorage.setItem('v_billings_bills', JSON.stringify(bills));
+                updateCustomerDatalists();
                 showTopToast("✅ Invoice generated and saved locally!", "success", 3500);
             }
 
