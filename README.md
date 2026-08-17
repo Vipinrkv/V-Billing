@@ -151,7 +151,7 @@ Run the offline database and PDF generator unit tests:
 
 ## 📦 Android APK Releases & Version History
 
-Pre-compiled Android APK binaries (`Vishwakarma-Billing.apk`) are located in the repository root directory.
+Pre-compiled Android APK binaries (`V-Billing.apk`) are located in the repository root directory.
 
 | Version | Release Date | Target OS | Key Enhancements & Changes |
 | :--- | :--- | :--- | :--- |

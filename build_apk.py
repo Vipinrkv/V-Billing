@@ -6,7 +6,7 @@ import certifi
 
 def build_android_apk():
     print("===========================================")
-    print("   Building Vishwakarma Billing APK       ")
+    print("        Building V-Billing APK             ")
     print("===========================================")
 
     # Fix system SSL certificate bundle paths for Windows
@@ -38,13 +38,21 @@ def build_android_apk():
     res = subprocess.run([gradle_bin, 'assembleDebug', '--no-daemon'], cwd='android_app')
 
     apk_src = os.path.join('android_app', 'app', 'build', 'outputs', 'apk', 'debug', 'app-debug.apk')
-    out_apk = 'Vishwakarma-Billing.apk'
+    orig_apk = 'Vishwakarma-Billing.apk'
+    backup_apk = 'Vishwakarma-Billing-Original.apk'
+    universal_apk = 'Vishwakarma-Billing-Universal.apk'
+
+    if os.path.exists(orig_apk) and not os.path.exists(backup_apk):
+        shutil.copy(orig_apk, backup_apk)
+        print(f"[*] Backed up original APK to: {backup_apk}")
 
     if os.path.exists(apk_src):
-        shutil.copy(apk_src, out_apk)
+        shutil.copy(apk_src, universal_apk)
+        shutil.copy(apk_src, orig_apk)
         print("\n===========================================")
-        print(f"SUCCESS! APK Updated: {os.path.abspath(out_apk)}")
-        print(f"Size: {os.path.getsize(out_apk) / (1024*1024):.2f} MB")
+        print(f"SUCCESS! Universal APK Created: {os.path.abspath(universal_apk)}")
+        print(f"Updated Main APK: {os.path.abspath(orig_apk)}")
+        print(f"Size: {os.path.getsize(universal_apk) / (1024*1024):.2f} MB")
         print("===========================================")
         return True
     else:

@@ -2,6 +2,12 @@
 import os
 import sys
 
+# Auto-fix invalid system CA bundle path on Windows
+for ca_var in ['CURL_CA_BUNDLE', 'REQUESTS_CA_BUNDLE', 'SSL_CERT_FILE']:
+    val = os.environ.get(ca_var)
+    if val and not os.path.exists(val):
+        os.environ.pop(ca_var, None)
+
 # Optional window sizing for desktop testing to mimic mobile display
 from kivy.config import Config
 Config.set('graphics', 'width', '420')
@@ -18,11 +24,16 @@ from kivymd.uix.screen import MDScreen
 from kivymd.uix.screenmanager import MDScreenManager
 from kivymd.uix.bottomnavigation import MDBottomNavigation, MDBottomNavigationItem
 
+from ui.splash_screen import SplashScreen
+from ui.login_screen import LoginScreen
+from ui.registration_screen import RegistrationScreen
 from ui.dashboard_screen import DashboardScreen
 from ui.create_bill_screen import CreateBillScreen
 from ui.review_bills_screen import ReviewBillsScreen
 from ui.settings_screen import SettingsScreen
+from ui.users_screen import UsersScreen
 from utils.sync_service import SyncService
+from utils.local_db import LocalDB
 
 class VishwakarmaBillingApp(MDApp):
     def build(self):
@@ -31,15 +42,32 @@ class VishwakarmaBillingApp(MDApp):
         self.theme_cls.primary_palette = "Blue"
         self.theme_cls.accent_palette = "LightBlue"
 
-        # Main Root Layout
-        root_layout = MDBoxLayout(orientation='vertical')
+        self.current_user = None
 
-        # Navigation Bar with Dark Navy (#0D47A1) Background and Royal Blue Highlights
+        # Root ScreenManager supporting Navigation between Splash -> Login -> Register -> Main App
+        self.screen_manager = MDScreenManager()
+
+        # 1. Splash Screen
+        self.splash_screen = SplashScreen(name='splash')
+        self.screen_manager.add_widget(self.splash_screen)
+
+        # 2. Login Screen
+        self.login_screen = LoginScreen(name='login')
+        self.screen_manager.add_widget(self.login_screen)
+
+        # 3. Registration Screen
+        self.register_screen = RegistrationScreen(name='register')
+        self.screen_manager.add_widget(self.register_screen)
+
+        # 4. Main App Tabs Container Screen
+        main_tabs_screen = MDScreen(name='main_tabs')
+        tabs_layout = MDBoxLayout(orientation='vertical')
+
         bottom_nav = MDBottomNavigation(
             panel_color=THEME_NAV_PANEL
         )
 
-        # Tab 1: Dashboard
+        # Tab 1: Dashboard / Overview
         nav_dashboard = MDBottomNavigationItem(
             name='dashboard',
             text='Overview',
@@ -82,13 +110,38 @@ class VishwakarmaBillingApp(MDApp):
         nav_settings.bind(on_tab_press=lambda item: self.settings_screen.build_ui())
         bottom_nav.add_widget(nav_settings)
 
-        root_layout.add_widget(bottom_nav)
+        # Tab 5: Users Profile Tab (Registered Business Data & Account Management)
+        nav_users = MDBottomNavigationItem(
+            name='users',
+            text='Users',
+            icon='account-circle-outline'
+        )
+        self.users_screen = UsersScreen()
+        nav_users.add_widget(self.users_screen)
+        nav_users.bind(on_tab_press=lambda item: self.users_screen.on_pre_enter())
+        bottom_nav.add_widget(nav_users)
+
+        tabs_layout.add_widget(bottom_nav)
+        main_tabs_screen.add_widget(tabs_layout)
+        self.screen_manager.add_widget(main_tabs_screen)
+
+        # Check for persistent active user session
+        db = LocalDB()
+        active_email = db.get_active_user()
+        if active_email:
+            user = db.get_user(active_email)
+            if user:
+                self.current_user = user
+                self.screen_manager.current = 'main_tabs'
+            else:
+                self.screen_manager.current = 'splash'
+        else:
+            self.screen_manager.current = 'splash'
 
         # Start non-blocking background sync on launch
         SyncService.sync_in_background()
 
-        return root_layout
+        return self.screen_manager
 
 if __name__ == "__main__":
     VishwakarmaBillingApp().run()
-

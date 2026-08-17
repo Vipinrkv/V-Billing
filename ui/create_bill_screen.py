@@ -116,6 +116,8 @@ class CreateBillScreen(MDScreen):
         self.db = LocalDB()
         self.item_rows = []
         self.dialog = None
+        self.editing_bill_id = None
+        self.has_subtractive = False
         self.build_ui()
 
     def build_ui(self):
@@ -125,8 +127,8 @@ class CreateBillScreen(MDScreen):
         main_layout = MDBoxLayout(orientation='vertical', padding=dp(12), spacing=dp(10))
 
         # Title
-        title_label = MDLabel(
-            text="📝 Create New Invoice",
+        self.title_label = MDLabel(
+            text="📝 Create New Invoice" if not self.editing_bill_id else f"✏️ Edit Invoice: {self.bill_num_field.text if hasattr(self, 'bill_num_field') else ''}",
             font_style="H6",
             bold=True,
             theme_text_color="Custom",
@@ -134,7 +136,7 @@ class CreateBillScreen(MDScreen):
             size_hint_y=None,
             height=dp(32)
         )
-        main_layout.add_widget(title_label)
+        main_layout.add_widget(self.title_label)
 
         # Scroll Form Area
         scroll = MDScrollView()
@@ -211,18 +213,58 @@ class CreateBillScreen(MDScreen):
         for i in range(3):
             self.add_item_row(recalculate=False)
 
-        # Total Amount Box
-        self.total_card = MDCard(
-            orientation='horizontal',
-            padding=dp(14),
+        # Subtractive Row Section
+        self.subtractive_card = MDCard(
+            orientation='vertical',
+            padding=dp(12),
+            spacing=dp(10),
             size_hint_y=None,
-            height=dp(56),
+            height=dp(120),
             md_bg_color=THEME_CARD_BG,
             radius=[dp(8)]
         )
-        self.total_card.add_widget(
-            MDLabel(text="TOTAL AMOUNT:", font_style="Subtitle1", bold=True, theme_text_color="Custom", text_color=THEME_TEXT_MAIN)
+        sub_hdr = MDBoxLayout(orientation='horizontal', size_hint_y=None, height=dp(30))
+        sub_hdr.add_widget(MDLabel(text="➖ Subtractive Row (Advance / Discount)", font_style="Caption", bold=True, theme_text_color="Custom", text_color=COLOR_AZURE_BLUE))
+        self.subtractive_card.add_widget(sub_hdr)
+
+        sub_row_fields = MDBoxLayout(orientation='horizontal', spacing=dp(8), size_hint_y=None, height=dp(54))
+        self.subtractive_label_field = MDTextField(
+            text="Advance Paid",
+            hint_text="Label (e.g. Advance Paid)",
+            size_hint_x=0.60,
+            **TEXT_FIELD_KWARGS
         )
+        self.subtractive_amount_field = MDTextField(
+            text="",
+            hint_text="Amount (₹)",
+            size_hint_x=0.40,
+            input_filter="float",
+            **TEXT_FIELD_KWARGS
+        )
+        self.subtractive_amount_field.bind(text=self.recalculate_total)
+        sub_row_fields.add_widget(self.subtractive_label_field)
+        sub_row_fields.add_widget(self.subtractive_amount_field)
+        self.subtractive_card.add_widget(sub_row_fields)
+
+        form_box.add_widget(self.subtractive_card)
+
+        # Total Amount Box
+        self.total_card = MDCard(
+            orientation='vertical',
+            padding=dp(14),
+            spacing=dp(4),
+            size_hint_y=None,
+            height=dp(70),
+            md_bg_color=THEME_CARD_BG,
+            radius=[dp(8)]
+        )
+        t_row1 = MDBoxLayout(orientation='horizontal', size_hint_y=None, height=dp(20))
+        t_row1.add_widget(MDLabel(text="Subtotal:", font_style="Caption", theme_text_color="Custom", text_color=THEME_TEXT_SUBTITLE))
+        self.subtotal_label = MDLabel(text="₹0.00", font_style="Caption", bold=True, halign="right", theme_text_color="Custom", text_color=THEME_TEXT_MAIN)
+        t_row1.add_widget(self.subtotal_label)
+
+        t_row2 = MDBoxLayout(orientation='horizontal', size_hint_y=None, height=dp(28))
+        t_row2.add_widget(MDLabel(text="TOTAL AMOUNT:", font_style="Subtitle1", bold=True, theme_text_color="Custom", text_color=THEME_TEXT_MAIN))
         self.total_label = MDLabel(
             text="₹0.00",
             font_style="H6",
@@ -231,19 +273,22 @@ class CreateBillScreen(MDScreen):
             theme_text_color="Custom",
             text_color=COLOR_AZURE_BLUE
         )
-        self.total_card.add_widget(self.total_label)
+        t_row2.add_widget(self.total_label)
+
+        self.total_card.add_widget(t_row1)
+        self.total_card.add_widget(t_row2)
         form_box.add_widget(self.total_card)
 
         # Submit Action Button
-        submit_btn = MDRaisedButton(
-            text="💾 Save Invoice (Offline & Sync)",
+        self.submit_btn = MDRaisedButton(
+            text="💾 Save Invoice (Offline & Sync)" if not self.editing_bill_id else "💾 Update Invoice",
             font_style="Button",
             size_hint_y=None,
             height=dp(50),
             md_bg_color=THEME_BTN_BG,
             on_release=self.save_invoice
         )
-        form_box.add_widget(submit_btn)
+        form_box.add_widget(self.submit_btn)
 
         scroll.add_widget(form_box)
         main_layout.add_widget(scroll)
@@ -270,12 +315,64 @@ class CreateBillScreen(MDScreen):
             self.recalculate_total()
 
     def recalculate_total(self, *args):
-        total = 0.0
+        subtotal = 0.0
         for row in self.item_rows:
             data = row.get_data()
             if data:
-                total += data.get('amount', 0)
-        self.total_label.text = f"₹{total:,.2f}"
+                subtotal += data.get('amount', 0)
+        
+        try:
+            sub_amt = float(self.subtractive_amount_field.text or 0.0)
+        except ValueError:
+            sub_amt = 0.0
+
+        final_total = max(0.0, subtotal - sub_amt)
+        self.subtotal_label.text = f"₹{subtotal:,.2f}"
+        self.total_label.text = f"₹{final_total:,.2f}"
+
+    def load_bill_for_editing(self, bill):
+        self.editing_bill_id = bill.get('Bill ID') or bill.get('Bill Number')
+        self.build_ui()
+        self.title_label.text = f"✏️ Edit Invoice: {bill.get('Bill Number', '')}"
+        self.bill_num_field.text = bill.get('Bill Number', '')
+        self.client_name_field.text = bill.get('Client Name', '')
+        self.client_phone_field.text = bill.get('Client Contact/Email') or bill.get('Client Email', '')
+        self.notes_field.text = bill.get('Description', '')
+
+        # Load Items
+        self.item_rows.clear()
+        self.items_container.clear_widgets()
+
+        items_raw = bill.get('Items JSON', '[]')
+        try:
+            items = json.loads(items_raw) if isinstance(items_raw, str) else items_raw
+        except Exception:
+            items = []
+
+        if items:
+            for it in items:
+                row = ItemRowWidget(
+                    index=len(self.item_rows),
+                    on_price_change=self.recalculate_total,
+                    on_remove=self.remove_item_row
+                )
+                row.cat_field.text = it.get('category', 'General')
+                row.desc_field.text = it.get('description', '')
+                row.remark_field.text = it.get('remark', '')
+                price_val = it.get('price', it.get('amount', 0.0))
+                row.price_field.text = str(price_val) if price_val > 0 else ""
+                self.item_rows.append(row)
+                self.items_container.add_widget(row)
+        else:
+            self.add_item_row(recalculate=False)
+
+        # Load Subtractive fields
+        sub_amt = float(bill.get('subtractive_amount', 0.0) or 0.0)
+        sub_lbl = bill.get('subtractive_label', 'Advance Paid')
+        self.subtractive_label_field.text = sub_lbl if sub_lbl else 'Advance Paid'
+        self.subtractive_amount_field.text = str(sub_amt) if sub_amt > 0 else ""
+
+        self.recalculate_total()
 
     def save_invoice(self, instance):
         c_name = self.client_name_field.text.strip()
@@ -289,45 +386,69 @@ class CreateBillScreen(MDScreen):
             if data:
                 items.append(data)
 
-        total_amt = sum([i['amount'] for i in items])
+        subtotal_amt = sum([i['amount'] for i in items])
+        try:
+            sub_amt = float(self.subtractive_amount_field.text or 0.0)
+        except ValueError:
+            sub_amt = 0.0
+        sub_lbl = self.subtractive_label_field.text.strip() or "Advance Paid"
+        final_total = max(0.0, subtotal_amt - sub_amt)
 
-        if not c_name or not items or total_amt <= 0:
+        if not c_name or not items or subtotal_amt <= 0:
             self.show_dialog("Missing Information", "Please enter Customer Name and at least one line item with a price.")
             return
 
-        bill_id = str(uuid.uuid4())
         items_json = json.dumps(items)
         due_date_str = (datetime.now() + timedelta(days=30)).strftime("%d-%m-%Y")
 
-        # 1. Save locally (offline-first)
-        success = self.db.add_bill(
-            bill_id=bill_id,
-            user_email="info@vishwakarmaenterprises.com",
-            bill_number=b_num,
-            client_name=c_name,
-            client_email=c_phone,
-            amount=total_amt,
-            description=notes,
-            due_date=due_date_str,
-            items_json=items_json,
-            synced=False
-        )
+        if self.editing_bill_id:
+            # Update existing bill
+            success = self.db.update_bill(
+                bill_id=self.editing_bill_id,
+                bill_number=b_num,
+                client_name=c_name,
+                client_email=c_phone,
+                amount=final_total,
+                description=notes,
+                due_date=due_date_str,
+                items_json=items_json,
+                subtractive_label=sub_lbl,
+                subtractive_amount=sub_amt
+            )
+            dialog_msg = f"Invoice {b_num} updated successfully."
+            self.editing_bill_id = None
+        else:
+            # Add new bill
+            bill_id = str(uuid.uuid4())
+            success = self.db.add_bill(
+                bill_id=bill_id,
+                user_email="info@vishwakarmaenterprises.com",
+                bill_number=b_num,
+                client_name=c_name,
+                client_email=c_phone,
+                amount=final_total,
+                description=notes,
+                due_date=due_date_str,
+                items_json=items_json,
+                synced=False,
+                subtractive_label=sub_lbl,
+                subtractive_amount=sub_amt
+            )
+            dialog_msg = f"Invoice {b_num} has been saved locally offline.\n\nBackground cloud sync initiated."
 
         if success:
-            # Also generate local PDF file
-            saved_bill = self.db.get_user_bills()
-            if saved_bill:
+            saved_bills = self.db.get_user_bills()
+            if saved_bills:
                 try:
-                    save_pdf_to_file(saved_bill[0])
+                    save_pdf_to_file(saved_bills[0])
                 except Exception as pdf_err:
                     print(f"Error pre-generating PDF: {pdf_err}")
 
-            # 2. Trigger non-blocking background sync
             SyncService.sync_in_background()
 
             self.show_dialog(
                 "Invoice Saved Successfully",
-                f"Invoice {b_num} has been saved locally offline.\n\nBackground cloud sync initiated.",
+                dialog_msg,
                 on_dismiss=self.reset_form
             )
         else:

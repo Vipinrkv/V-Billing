@@ -43,11 +43,11 @@ def test_offline_saving_and_sync():
     assert success, "Failed to add bill to LocalDB"
 
     # Verify bill saved to file
-    bills = db.get_user_bills()
+    bills = db.get_user_bills("info@vishwakarmaenterprises.com")
     assert len(bills) == 1, "Bill count should be 1"
     assert bills[0]["synced"] is False, "Bill should be unsynced initially"
 
-    unsynced = db.get_unsynced_bills()
+    unsynced = db.get_unsynced_bills("info@vishwakarmaenterprises.com")
     assert len(unsynced) == 1, "Unsynced count should be 1"
 
     # Test local PDF generation
@@ -60,9 +60,9 @@ def test_offline_saving_and_sync():
     # Test marking bill as synced
     print("[4] Testing mark_as_synced...")
     db.mark_as_synced(test_bill_id)
-    bills_after = db.get_user_bills()
+    bills_after = db.get_user_bills("info@vishwakarmaenterprises.com")
     assert bills_after[0]["synced"] is True, "Bill synced flag should now be True"
-    assert len(db.get_unsynced_bills()) == 0, "Unsynced count should now be 0"
+    assert len(db.get_unsynced_bills("info@vishwakarmaenterprises.com")) == 0, "Unsynced count should now be 0"
 
     # Clean up test file
     if os.path.exists(test_file):

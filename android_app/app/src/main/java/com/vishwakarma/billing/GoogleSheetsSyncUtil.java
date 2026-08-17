@@ -7,6 +7,7 @@ import android.util.Log;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
@@ -31,6 +32,12 @@ public class GoogleSheetsSyncUtil {
     public static JSONObject syncInvoice(Context context, JSONObject billObj) {
         JSONObject result = new JSONObject();
         try {
+            // Check if user specified a Google Apps Script Web App URL
+            String customUrl = billObj.optString("sheet_url", "").trim();
+            if (!customUrl.isEmpty()) {
+                return postToWebApp(customUrl, billObj);
+            }
+
             String accessToken = getAccessToken(context);
             if (accessToken == null) {
                 result.put("success", false);
@@ -64,6 +71,56 @@ public class GoogleSheetsSyncUtil {
         }
     }
 
+    private static JSONObject postToWebApp(String webAppUrl, JSONObject billObj) {
+        JSONObject result = new JSONObject();
+        try {
+            URL url = new URL(webAppUrl);
+            HttpURLConnection conn = (HttpURLConnection) url.openConnection();
+            conn.setRequestMethod("POST");
+            conn.setRequestProperty("Content-Type", "application/json");
+            conn.setInstanceFollowRedirects(true);
+            conn.setDoOutput(true);
+            conn.setConnectTimeout(12000);
+            conn.setReadTimeout(12000);
+
+            OutputStream os = conn.getOutputStream();
+            os.write(billObj.toString().getBytes(StandardCharsets.UTF_8));
+            os.flush();
+            os.close();
+
+            int code = conn.getResponseCode();
+            Log.d(TAG, "Web App Post response code: " + code);
+
+            if (code == 302 || code == 301) {
+                String redirectUrl = conn.getHeaderField("Location");
+                if (redirectUrl != null && !redirectUrl.isEmpty()) {
+                    URL redUrl = new URL(redirectUrl);
+                    HttpURLConnection redConn = (HttpURLConnection) redUrl.openConnection();
+                    redConn.setRequestMethod("GET");
+                    redConn.setConnectTimeout(12000);
+                    redConn.setReadTimeout(12000);
+                    code = redConn.getResponseCode();
+                    Log.d(TAG, "Followed redirect response code: " + code);
+                }
+            }
+
+            if (code == 200 || code == 302 || code == 201) {
+                result.put("success", true);
+            } else {
+                result.put("success", false);
+                result.put("error", "Web App returned response code: " + code);
+            }
+            return result;
+        } catch (Exception e) {
+            Log.e(TAG, "Web App Post error: " + e.getMessage(), e);
+            try {
+                result.put("success", false);
+                result.put("error", "Web App error: " + e.getMessage());
+            } catch (Exception ignored) {}
+            return result;
+        }
+    }
+
     private static String getAccessToken(Context context) {
         if (cachedAccessToken != null && System.currentTimeMillis() < tokenExpiryTime - 60000) {
             return cachedAccessToken;
@@ -71,14 +128,10 @@ public class GoogleSheetsSyncUtil {
 
         try {
             InputStream is = context.getAssets().open("credentials.json");
-            int size = is.available();
-            byte[] buffer = new byte[size];
-            is.read(buffer);
+            String jsonStr = readStreamToString(is);
             is.close();
 
-            String jsonStr = new String(buffer, StandardCharsets.UTF_8);
             JSONObject creds = new JSONObject(jsonStr);
-
             String clientEmail = creds.getString("client_email");
             String privateKeyPem = creds.getString("private_key");
 
@@ -94,7 +147,7 @@ public class GoogleSheetsSyncUtil {
             payload.put("scope", "https://www.googleapis.com/auth/spreadsheets https://www.googleapis.com/auth/drive");
             payload.put("aud", "https://oauth2.googleapis.com/token");
             payload.put("exp", exp);
-            payload.put("iat", now);
+            payload.put("iat", now - 10); // 10s margin for minor clock skew
 
             String encodedHeader = base64UrlEncode(header.toString().getBytes(StandardCharsets.UTF_8));
             String encodedPayload = base64UrlEncode(payload.toString().getBytes(StandardCharsets.UTF_8));
@@ -125,18 +178,16 @@ public class GoogleSheetsSyncUtil {
             os.flush();
             os.close();
 
-            if (conn.getResponseCode() == 200) {
-                InputStream responseIs = conn.getInputStream();
-                byte[] respBuf = new byte[responseIs.available()];
-                responseIs.read(respBuf);
-                responseIs.close();
-
-                JSONObject tokenResp = new JSONObject(new String(respBuf, StandardCharsets.UTF_8));
+            int code = conn.getResponseCode();
+            if (code == 200) {
+                String respStr = readStreamToString(conn.getInputStream());
+                JSONObject tokenResp = new JSONObject(respStr);
                 cachedAccessToken = tokenResp.getString("access_token");
                 tokenExpiryTime = System.currentTimeMillis() + (tokenResp.optLong("expires_in", 3600) * 1000);
                 return cachedAccessToken;
             } else {
-                Log.e(TAG, "Token request failed with code: " + conn.getResponseCode());
+                String errStr = readStreamToString(conn.getErrorStream());
+                Log.e(TAG, "Token request failed (" + code + "): " + errStr);
             }
 
         } catch (Exception e) {
@@ -169,12 +220,8 @@ public class GoogleSheetsSyncUtil {
             conn.setReadTimeout(10000);
 
             if (conn.getResponseCode() == 200) {
-                InputStream is = conn.getInputStream();
-                byte[] buf = new byte[is.available()];
-                is.read(buf);
-                is.close();
-
-                JSONObject resp = new JSONObject(new String(buf, StandardCharsets.UTF_8));
+                String respStr = readStreamToString(conn.getInputStream());
+                JSONObject resp = new JSONObject(respStr);
                 JSONArray files = resp.optJSONArray("files");
                 if (files != null && files.length() > 0) {
                     cachedSpreadsheetId = files.getJSONObject(0).getString("id");
@@ -203,12 +250,8 @@ public class GoogleSheetsSyncUtil {
             os.close();
 
             if (createConn.getResponseCode() == 200) {
-                InputStream is = createConn.getInputStream();
-                byte[] buf = new byte[is.available()];
-                is.read(buf);
-                is.close();
-
-                JSONObject resp = new JSONObject(new String(buf, StandardCharsets.UTF_8));
+                String respStr = readStreamToString(createConn.getInputStream());
+                JSONObject resp = new JSONObject(respStr);
                 cachedSpreadsheetId = resp.getString("spreadsheetId");
 
                 // Initialize headers for Bills sheet
@@ -224,7 +267,7 @@ public class GoogleSheetsSyncUtil {
 
     private static void setupBillsSheetHeader(String accessToken, String spreadsheetId) {
         try {
-            URL url = new URL("https://sheets.googleapis.com/v4/spreadsheets/" + spreadsheetId + "/values/Bills!A1:K1?valueInputOption=USER_ENTERED");
+            URL url = new URL("https://sheets.googleapis.com/v4/spreadsheets/" + spreadsheetId + "/values/A1:K1?valueInputOption=USER_ENTERED");
             HttpURLConnection conn = (HttpURLConnection) url.openConnection();
             conn.setRequestMethod("PUT");
             conn.setRequestProperty("Authorization", "Bearer " + accessToken);
@@ -236,9 +279,9 @@ public class GoogleSheetsSyncUtil {
             headers.put("User Email");
             headers.put("Bill Number");
             headers.put("Client Name");
-            headers.put("Client Email");
+            headers.put("Client Phone");
             headers.put("Amount");
-            headers.put("Description");
+            headers.put("Notes");
             headers.put("Created Date");
             headers.put("Due Date");
             headers.put("Status");
@@ -291,7 +334,7 @@ public class GoogleSheetsSyncUtil {
             JSONObject reqBody = new JSONObject();
             reqBody.put("values", rows);
 
-            URL url = new URL("https://sheets.googleapis.com/v4/spreadsheets/" + spreadsheetId + "/values/Bills!A1:append?valueInputOption=USER_ENTERED");
+            URL url = new URL("https://sheets.googleapis.com/v4/spreadsheets/" + spreadsheetId + "/values/A1:append?valueInputOption=USER_ENTERED");
             HttpURLConnection conn = (HttpURLConnection) url.openConnection();
             conn.setRequestMethod("POST");
             conn.setRequestProperty("Authorization", "Bearer " + accessToken);
@@ -311,6 +354,21 @@ public class GoogleSheetsSyncUtil {
         } catch (Exception e) {
             Log.e(TAG, "Error appending bill: " + e.getMessage(), e);
             return false;
+        }
+    }
+
+    private static String readStreamToString(InputStream is) {
+        if (is == null) return "";
+        try {
+            ByteArrayOutputStream baos = new ByteArrayOutputStream();
+            byte[] buffer = new byte[1024];
+            int len;
+            while ((len = is.read(buffer)) != -1) {
+                baos.write(buffer, 0, len);
+            }
+            return baos.toString(StandardCharsets.UTF_8.name());
+        } catch (Exception e) {
+            return "";
         }
     }
 

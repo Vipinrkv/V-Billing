@@ -12,7 +12,9 @@ from datetime import datetime
 for ca_var in ['CURL_CA_BUNDLE', 'REQUESTS_CA_BUNDLE', 'SSL_CERT_FILE']:
     val = os.environ.get(ca_var)
     if val and not os.path.exists(val):
-        os.environ[ca_var] = certifi.where()
+        os.environ.pop(ca_var, None)
+
+import requests
 
 # Google Sheets scope
 SCOPES = [
@@ -31,8 +33,9 @@ class GoogleSheetsDB:
         self._spreadsheet_name = None
     
     def _get_client(self):
-        """Client creation without external framework dependency"""
+        """Client creation with token verification"""
         try:
+            req = Request()
             # Check environment variable
             env_creds = os.getenv("GOOGLE_CREDENTIALS_JSON")
             if env_creds:
@@ -42,6 +45,7 @@ class GoogleSheetsDB:
                         creds_info,
                         scopes=SCOPES
                     )
+                    creds.refresh(req)
                     return gspread.authorize(creds)
                 except Exception as env_err:
                     print(f"Failed to authenticate with GOOGLE_CREDENTIALS_JSON: {env_err}")
@@ -52,6 +56,7 @@ class GoogleSheetsDB:
                     self.credentials_file, 
                     scopes=SCOPES
                 )
+                creds.refresh(req)
                 return gspread.authorize(creds)
             return None
         except Exception as e:
@@ -111,8 +116,8 @@ class GoogleSheetsDB:
         return self.create_worksheet("Users", headers=headers)
     
     def setup_bills_sheet(self):
-        """Setup bills worksheet with headers"""
-        headers = ["Bill ID", "User Email", "Bill Number", "Client Name", "Client Email", 
+        """Setup bills worksheet with headers matching target schema"""
+        headers = ["Bill ID", "User Email", "Business Name", "Bill Number", "Client Name", "Client Email", 
                    "Amount", "Description", "Created Date", "Due Date", "Status", "Items JSON"]
         return self.create_worksheet("Bills", headers=headers)
     
@@ -167,7 +172,7 @@ class GoogleSheetsDB:
             return False
     
     def add_bill(self, bill_id, user_email, bill_number, client_name, client_email, 
-                 amount, description, due_date, items_json):
+                 amount, description, due_date, items_json, business_name="Vishwakarma Enterprises"):
         """Add new bill to Google Sheets database"""
         try:
             worksheet = self.setup_bills_sheet()
@@ -177,6 +182,7 @@ class GoogleSheetsDB:
             data = [
                 str(bill_id),
                 str(user_email),
+                str(business_name),
                 str(bill_number),
                 str(client_name),
                 str(client_email),

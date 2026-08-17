@@ -240,16 +240,45 @@ def generate_pdf_bill(bill, business_name=None, user_email=None, column_config=N
         except Exception as e:
             print("Error parsing bill items JSON:", e)
 
-    # Total Row
-    total_str = f"{total_amount:,.2f}" if total_amount > 0 else f"{float(bill.get('Amount', 0)):,.2f}"
-    style_total_label = ParagraphStyle('TotLbl', fontName=font_bold, fontSize=10.5, alignment=1)
-    style_total_val = ParagraphStyle('TotVal', fontName=font_bold, fontSize=10.5, alignment=2)
+    # Subtractive Row Calculation & Total Rows Formatting
+    subtractive_amount = float(bill.get('subtractive_amount', 0) or bill.get('Subtractive Amount', 0) or 0)
+    subtractive_label = str(bill.get('subtractive_label', '') or bill.get('Subtractive Label', '') or 'Advance Paid').strip()
+    if not subtractive_label:
+        subtractive_label = "Advance Paid"
 
-    total_row_idx = len(table_rows)
-    table_rows.append(['', Paragraph('<b>TOTAL (In INR)</b>', style_total_label), '', Paragraph(f'<b>{total_str}</b>', style_total_val)])
+    style_total_label = ParagraphStyle('TotLbl', fontName=font_bold, fontSize=10, alignment=1)
+    style_total_val = ParagraphStyle('TotVal', fontName=font_bold, fontSize=10, alignment=2)
+    style_deduct_label = ParagraphStyle('DedLbl', fontName=font_bold, fontSize=10, alignment=1, textColor=colors.HexColor("#D32F2F"))
+    style_deduct_val = ParagraphStyle('DedVal', fontName=font_bold, fontSize=10, alignment=2, textColor=colors.HexColor("#D32F2F"))
+    style_final_label = ParagraphStyle('FinLbl', fontName=font_bold, fontSize=10.5, alignment=1)
+    style_final_val = ParagraphStyle('FinVal', fontName=font_bold, fontSize=10.5, alignment=2)
 
-    # Main Table
-    items_table = Table(table_rows, colWidths=[0.8 * inch, 2.5 * inch, 3.2 * inch, 1.3 * inch])
+    total_row_indices = []
+
+    if subtractive_amount > 0:
+        # 1. Subtotal Row
+        idx1 = len(table_rows)
+        table_rows.append(['', Paragraph('<b>SUB TOTAL (In INR)</b>', style_total_label), '', Paragraph(f'<b>{total_amount:,.2f}</b>', style_total_val)])
+        total_row_indices.append(idx1)
+
+        # 2. Subtractive Deduction Row
+        idx2 = len(table_rows)
+        table_rows.append(['', Paragraph(f'<b>Less: {subtractive_label}</b>', style_deduct_label), '', Paragraph(f'<b>- {subtractive_amount:,.2f}</b>', style_deduct_val)])
+        total_row_indices.append(idx2)
+
+        # 3. Final Total Row
+        final_amt = max(0.0, total_amount - subtractive_amount)
+        idx3 = len(table_rows)
+        table_rows.append(['', Paragraph('<b>FINAL TOTAL (In INR)</b>', style_final_label), '', Paragraph(f'<b>{final_amt:,.2f}</b>', style_final_val)])
+        total_row_indices.append(idx3)
+    else:
+        total_str = f"{total_amount:,.2f}" if total_amount > 0 else f"{float(bill.get('Amount', 0)):,.2f}"
+        idx1 = len(table_rows)
+        table_rows.append(['', Paragraph('<b>TOTAL (In INR)</b>', style_total_label), '', Paragraph(f'<b>{total_str}</b>', style_total_val)])
+        total_row_indices.append(idx1)
+
+    # Main Table Setup
+    items_table = Table(table_rows, colWidths=[0.8 * inch, 2.5 * inch, 3.2 * inch, 1.3 * inch], repeatRows=1)
     table_styles = [
         ('GRID', (0, 0), (-1, -1), 1, colors.black),
         ('VALIGN', (0, 0), (-1, -1), 'MIDDLE'),
@@ -262,8 +291,11 @@ def generate_pdf_bill(bill, business_name=None, user_email=None, column_config=N
         table_styles.append(('SPAN', (0, cat_idx), (3, cat_idx)))
         table_styles.append(('ALIGN', (0, cat_idx), (3, cat_idx), 'CENTER'))
 
-    table_styles.append(('SPAN', (0, total_row_idx), (2, total_row_idx)))
-    table_styles.append(('LINEABOVE', (0, total_row_idx), (-1, total_row_idx), 1.5, colors.black))
+    for r_idx in total_row_indices:
+        table_styles.append(('SPAN', (0, r_idx), (2, r_idx)))
+
+    first_total_idx = total_row_indices[0]
+    table_styles.append(('LINEABOVE', (0, first_total_idx), (-1, first_total_idx), 1.5, colors.black))
 
     items_table.setStyle(TableStyle(table_styles))
     elements.append(items_table)

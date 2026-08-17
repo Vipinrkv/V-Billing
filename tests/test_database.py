@@ -40,7 +40,7 @@ def test_local_db_user_operations(temp_local_db):
     assert temp_local_db.get_user(email) is None
     
     # Add user
-    assert temp_local_db.add_user(email, name, business, pw_hash) is True
+    assert temp_local_db.add_user(email=email, password_hash=pw_hash, business_name=business, full_name=name) is True
     
     # User should now exist
     assert temp_local_db.user_exists(email) is True

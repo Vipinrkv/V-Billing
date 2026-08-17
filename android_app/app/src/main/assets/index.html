@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Vishwakarma Enterprises - Billing Portal v1.4</title>
+    <title>Vishwakarma Enterprises - Billing Portal v1.5</title>
     <!-- Material Design Icons CDN & Google Fonts -->
     <link href="https://cdn.jsdelivr.net/npm/@mdi/font@7.2.96/css/materialdesignicons.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
@@ -58,78 +58,93 @@
             width: 36px;
             height: 36px;
             object-fit: contain;
-            border-radius: 6px;
+            border-radius: 4px;
             background: #fff;
-            padding: 2px;
         }
 
         .header-title h1 {
             font-size: 16px;
             font-weight: 700;
             color: var(--color-ice-white);
-            letter-spacing: 0.3px;
+            line-height: 1.2;
         }
 
         .header-title p {
             font-size: 11px;
-            color: var(--color-sky-blue);
+            color: var(--color-azure-blue);
         }
 
         .header-right {
             display: flex;
-            align-items: center;
-            gap: 8px;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 4px;
         }
 
         .ver-badge {
             font-size: 10px;
             font-weight: 700;
-            background: rgba(75, 184, 250, 0.25);
-            color: var(--color-azure-blue);
+            background: rgba(255,255,255,0.15);
             padding: 2px 6px;
-            border-radius: 6px;
-            border: 1px solid rgba(75, 184, 250, 0.4);
+            border-radius: 4px;
+            color: var(--color-sky-blue);
         }
 
         .sync-badge-header {
-            font-size: 11px;
-            font-weight: 700;
-            padding: 4px 8px;
-            border-radius: 12px;
-            background: rgba(76, 175, 80, 0.2);
+            font-size: 10px;
             color: #4CAF50;
-            border: 1px solid rgba(76, 175, 80, 0.4);
             display: flex;
             align-items: center;
             gap: 4px;
         }
 
-        .sync-badge-header.offline {
-            background: rgba(255, 193, 7, 0.2);
-            color: #FFC107;
-            border-color: rgba(255, 193, 7, 0.4);
-        }
-
-        /* Main Content Container */
+        /* Main Content Viewport */
         main {
             flex: 1;
             overflow-y: auto;
-            padding: 14px;
-            padding-bottom: 80px;
+            padding: 12px;
+            position: relative;
         }
 
         .screen {
             display: none;
-            animation: fadeIn 0.2s ease-in-out;
+            flex-direction: column;
+            gap: 14px;
         }
 
         .screen.active {
-            display: block;
+            display: flex;
         }
 
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(4px); }
-            to { opacity: 1; transform: translateY(0); }
+        /* Bottom Navigation */
+        nav.bottom-nav {
+            background-color: var(--color-dark-navy);
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0;
+            border-top: 1px solid var(--color-slate-navy);
+            z-index: 10;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+            color: var(--color-sky-blue);
+            font-size: 10px;
+            cursor: pointer;
+            width: 20%;
+            transition: color 0.2s;
+        }
+
+        .nav-item i {
+            font-size: 22px;
+        }
+
+        .nav-item.active {
+            color: var(--color-azure-blue);
+            font-weight: 700;
         }
 
         /* Cards */
@@ -137,16 +152,26 @@
             background-color: var(--color-slate-navy);
             border-radius: 12px;
             padding: 14px;
-            margin-bottom: 14px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.25);
+            border: 1px solid rgba(255,255,255,0.05);
         }
 
         .header-card {
-            background: linear-gradient(135deg, #1A3E7A 0%, #2C5EAD 100%);
-            border: 1px solid rgba(75, 184, 250, 0.2);
+            background: linear-gradient(135deg, var(--color-dark-navy) 0%, var(--color-slate-navy) 100%);
+            border: 1px solid var(--color-cobalt-blue);
         }
 
-        /* Metrics Grid */
+        .section-hdr {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--color-azure-blue);
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Metrics */
         .metrics-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -214,6 +239,11 @@
 
         .btn-danger {
             background-color: #E53935;
+            color: #ffffff;
+        }
+
+        .btn-warning {
+            background-color: #FF9800;
             color: #ffffff;
         }
 
@@ -449,105 +479,149 @@
             border-right: 1.5px solid #000000;
         }
 
-        .desktop-hdr-right {
-            width: 165px;
-            padding: 6px;
-            text-align: center;
-            flex-shrink: 0;
+        .desktop-mantra {
             font-size: 11px;
-            font-weight: bold;
-            color: #000000;
-            line-height: 1.35;
+            font-weight: 700;
+            margin-bottom: 2px;
+            color: #000;
         }
 
-        .desktop-cust-box {
+        .desktop-bname {
+            font-size: 20px;
+            font-weight: 900;
+            color: #000;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin: 2px 0;
+        }
+
+        .desktop-bsub {
+            font-size: 11px;
+            font-weight: 700;
+            color: #000;
+            margin-bottom: 2px;
+        }
+
+        .desktop-tagline2 {
+            font-size: 9px;
+            font-weight: bold;
+            color: #000;
+            line-height: 1.2;
+        }
+
+        .desktop-hdr-right {
+            width: 130px;
+            padding: 6px 8px;
+            font-size: 10px;
+            font-weight: bold;
+            text-align: right;
+            flex-shrink: 0;
+            line-height: 1.3;
+        }
+
+        .desktop-addr-strip {
             border: 1.5px solid #000000;
-            padding: 8px 12px;
+            padding: 3px 6px;
+            text-align: center;
+            font-size: 9.5px;
+            font-weight: bold;
             margin-bottom: 8px;
-            font-size: 11.5px;
-            line-height: 1.6;
-            color: #000000;
+            background: #fff;
+        }
+
+        .desktop-client-box {
+            border: 1.5px solid #000000;
+            padding: 6px 10px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            font-weight: bold;
             background: #fff;
         }
 
         .desktop-table {
             width: 100%;
             border-collapse: collapse;
+            border: 1.5px solid #000000;
             margin-bottom: 8px;
-            font-size: 11.5px;
-            color: #000000;
-            background: #fff;
+            font-size: 11px;
+        }
+
+        .desktop-table th, .desktop-table td {
+            border: 1px solid #000000;
+            padding: 4px 6px;
+            text-align: left;
         }
 
         .desktop-table th {
-            border: 1px solid #000000;
-            padding: 6px 4px;
-            text-align: center;
+            background-color: #f2f2f2;
             font-weight: bold;
-            font-size: 11.5px;
+            text-align: center;
         }
 
-        .desktop-table td {
-            border: 1px solid #000000;
-            padding: 5px 6px;
-            font-size: 11px;
+        .cat-group-row td {
+            background-color: #e6e6e6;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 10.5px;
         }
 
         .desktop-footer-box {
             border: 1.5px solid #000000;
-            padding: 10px 12px;
+            padding: 8px;
             display: flex;
             justify-content: space-between;
-            align-items: center;
-            font-size: 11.5px;
-            font-weight: bold;
-            color: #000000;
+            align-items: flex-end;
+            margin-top: 8px;
             background: #fff;
         }
 
-        /* Bottom Nav */
-        nav.bottom-nav {
+        .desktop-sig-box {
+            text-align: center;
+            width: 150px;
+        }
+
+        .desktop-sig-img {
+            max-height: 40px;
+            max-width: 130px;
+            margin-bottom: 4px;
+        }
+
+        .desktop-sig-title {
+            font-size: 10px;
+            font-weight: bold;
+            border-top: 1px solid #000;
+            padding-top: 2px;
+        }
+
+        /* Non-actionable Top Notification Toast Banner */
+        .top-toast-banner {
             position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            height: 64px;
-            background-color: var(--color-dark-navy);
-            display: flex;
-            justify-content: space-around;
-            align-items: center;
-            box-shadow: 0 -2px 10px rgba(0,0,0,0.4);
-            z-index: 10;
+            top: 14px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-120px);
+            z-index: 99999;
+            width: 90%;
+            max-width: 380px;
+            background: linear-gradient(135deg, #1B5E20 0%, #2E7D32 100%);
+            color: #FFFFFF;
+            font-size: 13px;
+            font-weight: 600;
+            text-align: center;
+            padding: 12px 16px;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+            border: 1px solid rgba(76, 175, 80, 0.6);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.3s ease;
+            opacity: 0;
+            pointer-events: none;
+            line-height: 1.4;
         }
 
-        .nav-item {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 3px;
-            color: var(--color-pastel-ice);
-            font-size: 11px;
-            cursor: pointer;
-            text-decoration: none;
-            flex: 1;
-            padding: 8px 0;
-        }
-
-        .nav-item i { font-size: 22px; }
-
-        .nav-item.active {
-            color: var(--color-azure-blue);
-            font-weight: 700;
-        }
-
-        .section-hdr {
-            font-size: 14px;
-            font-weight: 700;
-            color: var(--color-azure-blue);
-            margin-bottom: 10px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
+        .top-toast-banner.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
         }
 
         /* Printable Media View */
@@ -556,10 +630,11 @@
                 size: A4 portrait;
                 margin: 0.3in;
             }
-            body {
+            html, body {
                 background-color: #fff !important;
                 color: #000 !important;
                 height: auto !important;
+                max-height: none !important;
                 overflow: visible !important;
             }
             header, nav.bottom-nav, main, .modal-header, .modal-footer {
@@ -570,16 +645,33 @@
                 background: none !important;
                 display: block !important;
                 padding: 0 !important;
+                height: auto !important;
+                overflow: visible !important;
             }
             .modal-card {
                 max-width: 100% !important;
+                max-height: none !important;
+                height: auto !important;
                 border: none !important;
                 box-shadow: none !important;
                 background: #fff !important;
+                overflow: visible !important;
             }
             .desktop-invoice-sheet {
                 box-shadow: none !important;
                 padding: 0 !important;
+                height: auto !important;
+                overflow: visible !important;
+            }
+            .desktop-table {
+                page-break-inside: auto;
+            }
+            .desktop-table tr {
+                page-break-inside: avoid;
+                page-break-after: auto;
+            }
+            .desktop-table thead {
+                display: table-header-group;
             }
         }
     </style>
@@ -587,7 +679,7 @@
 <body>
 
     <!-- Top App Header -->
-    <header>
+    <header id="main-app-header" style="display:none;">
         <div class="header-title">
             <img id="app-logo-img" src="" class="header-logo-img" style="display:none;" alt="Logo">
             <i id="app-logo-icon" class="mdi mdi-domain" style="font-size:24px; color:var(--color-azure-blue);"></i>
@@ -597,7 +689,7 @@
             </div>
         </div>
         <div class="header-right">
-            <span class="ver-badge">v1.4</span>
+            <span class="ver-badge">v1.5.3</span>
             <div id="header-sync-status" class="sync-badge-header">
                 <i class="mdi mdi-cloud-check-outline"></i> Auto-Sync
             </div>
@@ -607,8 +699,133 @@
     <!-- Main Screens View -->
     <main>
 
+        <!-- SCREEN 0A: SPLASH PAGE -->
+        <div id="screen-splash" class="screen active">
+            <div style="display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:20px 10px; min-height:80vh;">
+                <div class="card" style="width:100%; max-width:400px; padding:28px 20px; text-align:center; margin-bottom:16px;">
+                    <i class="mdi mdi-file-document-edit-outline" style="font-size:64px; color:var(--color-azure-blue); display:block; margin-bottom:12px;"></i>
+                    <h2 style="font-size:24px; font-weight:700; color:var(--color-ice-white); margin-bottom:6px;">⚡ V-BILLINGS v1.5.3</h2>
+                    <p style="font-size:13px; color:var(--color-pastel-ice);">Smart Offline-First Invoicing & Business Management</p>
+                </div>
+
+                <div class="card" style="width:100%; max-width:400px; padding:20px; text-align:left; margin-bottom:20px;">
+                    <h3 style="font-size:14px; font-weight:700; color:var(--color-azure-blue); margin-bottom:12px;">✨ Key Features</h3>
+                    <div style="display:flex; align-items:center; gap:12px; margin-bottom:10px;">
+                        <i class="mdi mdi-receipt-text-check-outline" style="font-size:22px; color:var(--color-azure-blue);"></i>
+                        <span style="font-size:13px;">Instant Professional PDF Invoices</span>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:12px; margin-bottom:10px;">
+                        <i class="mdi mdi-cloud-sync-outline" style="font-size:22px; color:var(--color-azure-blue);"></i>
+                        <span style="font-size:13px;">Automatic Google Sheets Cloud Backup</span>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:12px; margin-bottom:10px;">
+                        <i class="mdi mdi-chart-timeline-variant" style="font-size:22px; color:var(--color-azure-blue);"></i>
+                        <span style="font-size:13px;">Real-Time Dashboard & Sales Trackers</span>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:12px;">
+                        <i class="mdi mdi-account-circle-outline" style="font-size:22px; color:var(--color-azure-blue);"></i>
+                        <span style="font-size:13px;">Customized Business Profile Branding</span>
+                    </div>
+                </div>
+
+                <div style="width:100%; max-width:400px; display:flex; flex-direction:column; gap:12px;">
+                    <button class="btn btn-block" style="padding:14px; font-size:15px;" onclick="handleGetStarted()">🚀 GET STARTED</button>
+                    <button class="btn btn-outline btn-block" style="padding:12px; font-size:13px;" onclick="showAuthScreen('login')">Already have an account? Login</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN 0B: LOGIN PAGE -->
+        <div id="screen-login" class="screen">
+            <div style="max-width:440px; margin:0 auto; padding:20px 10px;">
+                <div class="card" style="text-align:center; padding:20px; margin-bottom:16px;">
+                    <i class="mdi mdi-account-lock-outline" style="font-size:48px; color:var(--color-azure-blue);"></i>
+                    <h2 style="font-size:18px; font-weight:700; margin-top:8px;">Welcome Back to V-Billings</h2>
+                    <p style="font-size:12px; color:var(--color-pastel-ice);">Sign in to access your business invoices & profile</p>
+                </div>
+
+                <div class="card">
+                    <h3 style="font-size:14px; color:var(--color-azure-blue); margin-bottom:14px;">🔓 Account Credentials</h3>
+                    <div class="form-group">
+                        <div class="input-box">
+                            <i class="mdi mdi-email-outline"></i>
+                            <input type="email" id="login-email" class="form-control" placeholder="Email Address *">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <div class="input-box">
+                            <i class="mdi mdi-lock-outline"></i>
+                            <input type="password" id="login-password" class="form-control" placeholder="Password *">
+                        </div>
+                    </div>
+                    <button class="btn btn-block" style="padding:12px; margin-top:8px;" onclick="handleLoginSubmit()">🔓 LOGIN TO ACCOUNT</button>
+                </div>
+
+                <div style="display:flex; flex-direction:column; gap:10px; margin-top:16px;">
+                    <button class="btn btn-outline btn-block" onclick="showAuthScreen('register')">📝 Don't have an account? Register Now</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCREEN 0C: REGISTRATION PAGE -->
+        <div id="screen-register" class="screen">
+            <div style="max-width:500px; margin:0 auto; padding:16px 10px;">
+                <div style="display:flex; align-items:center; gap:10px; margin-bottom:12px;">
+                    <button class="btn btn-outline" style="padding:6px 10px;" onclick="showAuthScreen('login')"><i class="mdi mdi-arrow-left"></i> Back</button>
+                    <h2 style="font-size:18px; font-weight:700;">📝 Business Registration</h2>
+                </div>
+
+                <div class="card">
+                    <h3 style="font-size:14px; color:var(--color-azure-blue); margin-bottom:14px;">🏢 Business Profile Information</h3>
+                    
+                    <div class="form-group">
+                        <div class="input-box"><i class="mdi mdi-domain"></i><input type="text" id="reg-business-name" class="form-control" placeholder="Business Name *"></div>
+                    </div>
+                    <div class="form-group">
+                        <div class="input-box"><i class="mdi mdi-text-short"></i><input type="text" id="reg-subtitle" class="form-control" placeholder="Subtitle (e.g. Specialist in Wooden Furniture)"></div>
+                    </div>
+                    <div class="form-group">
+                        <div class="input-box"><i class="mdi mdi-format-quote-open"></i><input type="text" id="reg-tagline" class="form-control" placeholder="Tagline (e.g. Beds, Wardrobes & Office Tables)"></div>
+                    </div>
+                    <div class="form-group">
+                        <div class="input-box"><i class="mdi mdi-format-header-1"></i><input type="text" id="reg-mantra" class="form-control" placeholder="Mantra (e.g. || Shree Ganeshay Namaha ||)"></div>
+                    </div>
+                    <div class="form-group">
+                        <div class="input-box"><i class="mdi mdi-account-tie-outline"></i><input type="text" id="reg-owner" class="form-control" placeholder="Owner / Proprietor Name *"></div>
+                    </div>
+                    <div class="form-group">
+                        <div class="input-box"><i class="mdi mdi-phone-classic"></i><input type="text" id="reg-number" class="form-control" placeholder="Contact Number(s) *"></div>
+                    </div>
+                    <div class="form-group">
+                        <div class="input-box"><i class="mdi mdi-map-marker-outline"></i><input type="text" id="reg-address" class="form-control" placeholder="Business Address *"></div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <div class="input-box">
+                            <i class="mdi mdi-image-filter-center-focus"></i>
+                            <input type="text" id="reg-logo-path" class="form-control" placeholder="Logo link or location or path">
+                            <button class="btn btn-outline" style="margin-left:6px; padding:6px 10px; font-size:11px; white-space:nowrap;" onclick="document.getElementById('reg-logo-file').click()"><i class="mdi mdi-file-image-outline"></i> Pick Logo</button>
+                            <input type="file" id="reg-logo-file" accept="image/*" style="display:none;" onchange="handleLogoFileSelect(this, 'reg-logo-path')">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <div class="input-box"><i class="mdi mdi-email-outline"></i><input type="email" id="reg-email" class="form-control" placeholder="Email Address *"></div>
+                    </div>
+                    <div class="form-group">
+                        <div class="input-box"><i class="mdi mdi-lock-outline"></i><input type="password" id="reg-password" class="form-control" placeholder="Password * (Min 6 chars)"></div>
+                    </div>
+                    <div class="form-group">
+                        <div class="input-box"><i class="mdi mdi-lock-check-outline"></i><input type="password" id="reg-confirm-password" class="form-control" placeholder="Confirm Password *"></div>
+                    </div>
+
+                    <button class="btn btn-block" style="padding:12px; margin-top:10px;" onclick="handleRegisterSubmit()">✅ REGISTER & CREATE ACCOUNT</button>
+                </div>
+            </div>
+        </div>
+
         <!-- SCREEN 1: OVERVIEW -->
-        <div id="screen-overview" class="screen active">
+        <div id="screen-overview" class="screen">
             <div class="card header-card">
                 <h2 id="ov-bname" style="font-size: 16px; font-weight: 700; margin-bottom: 4px;">Vishwakarma Enterprises</h2>
                 <p id="ov-bsub" style="font-size: 12px; color: var(--color-pastel-ice);">Specialist in : Wooden Furnitures</p>
@@ -651,106 +868,112 @@
 
         <!-- SCREEN 2: CREATE BILL -->
         <div id="screen-create" class="screen">
-            <div class="section-hdr"><i class="mdi mdi-file-document-plus-outline"></i> Create New Invoice</div>
-            
             <div class="card">
+                <h2 id="create-screen-title" style="font-size: 16px; font-weight: 700; color: var(--color-azure-blue); margin-bottom: 12px;">✍️ Create New Invoice</h2>
+                
                 <div class="form-group">
-                    <div class="input-box">
-                        <i class="mdi mdi-file-document-outline"></i>
-                        <input type="text" id="bill-num" class="form-control" placeholder="Invoice Number">
-                    </div>
+                    <div class="input-box"><i class="mdi mdi-account-outline"></i><input type="text" id="bill-cname" class="form-control" placeholder="Client Name *"></div>
                 </div>
                 <div class="form-group">
-                    <div class="input-box">
-                        <i class="mdi mdi-account-outline"></i>
-                        <input type="text" id="client-name" class="form-control" placeholder="Customer Name">
+                    <div class="input-box"><i class="mdi mdi-phone-outline"></i><input type="text" id="bill-cphone" class="form-control" placeholder="Client Phone / Email *"></div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;" class="form-group">
+                    <div class="input-box"><i class="mdi mdi-barcode"></i><input type="text" id="bill-bnum" class="form-control" placeholder="Invoice Number" readonly></div>
+                    <div class="input-box"><i class="mdi mdi-calendar"></i><input type="text" id="bill-date" class="form-control" placeholder="Date"></div>
+                </div>
+
+                <div class="section-hdr" style="margin-top: 10px; margin-bottom: 6px;"><i class="mdi mdi-format-list-bulleted"></i> Line Items</div>
+                <div id="line-items-container">
+                    <!-- Dynamic line items -->
+                </div>
+
+                <button class="btn btn-outline btn-block" onclick="addItemRow()" style="margin-bottom: 10px;"><i class="mdi mdi-plus"></i> Add Item Row</button>
+
+                <!-- Optional Subtractive Row Section -->
+                <button class="btn btn-outline btn-block" id="btn-toggle-subtractive" onclick="toggleSubtractiveRow()" style="margin-bottom: 14px; border-style: dashed; color: var(--color-azure-blue);"><i class="mdi mdi-minus-circle-outline"></i> + Add Advance / Deduction (Subtractive Row)</button>
+                
+                <div id="subtractive-row-container" style="display: none; background: rgba(255,255,255,0.05); padding: 12px; border-radius: 8px; margin-bottom: 14px; border: 1px dashed var(--color-azure-blue);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                        <span style="font-size: 12px; font-weight: 700; color: var(--color-azure-blue);"><i class="mdi mdi-minus-circle"></i> Subtractive Row (Advance / Discount)</span>
+                        <button type="button" class="btn-icon" onclick="removeSubtractiveRow()"><i class="mdi mdi-close"></i></button>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 8px;">
+                        <input type="text" id="subtractive-label" class="form-control" placeholder="Deduction Label (e.g. Advance Paid / Discount)" value="Advance Paid" oninput="recalcTotal()">
+                        <input type="number" id="subtractive-amount" class="form-control" placeholder="Amount (₹)" oninput="recalcTotal()">
                     </div>
                 </div>
-                <div class="form-group">
-                    <div class="input-box">
-                        <i class="mdi mdi-phone-outline"></i>
-                        <input type="text" id="client-phone" class="form-control" placeholder="Contact Phone Number (e.g. 9822001122)">
+
+                <!-- Invoice Totals Box -->
+                <div style="background-color: var(--color-dark-navy); padding: 12px; border-radius: 8px; margin-bottom: 14px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;" id="box-subtotal-row">
+                        <span style="font-weight: 500; font-size: 13px; color: var(--color-pastel-ice);">Items Subtotal:</span>
+                        <span style="font-weight: 700; font-size: 14px; color: var(--color-ice-white);" id="lbl-bill-subtotal">₹0.00</span>
+                    </div>
+                    <div style="display: none; justify-content: space-between; align-items: center; margin-bottom: 6px;" id="box-deduction-row">
+                        <span style="font-weight: 500; font-size: 13px; color: #FF8A80;" id="lbl-deduction-title">Less: Advance Paid:</span>
+                        <span style="font-weight: 700; font-size: 14px; color: #FF8A80;" id="lbl-deduction-amt">- ₹0.00</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 6px;">
+                        <span style="font-weight: 700; font-size: 14px;" id="lbl-final-total-title">Total Invoice Amount:</span>
+                        <span style="font-weight: 900; font-size: 18px; color: var(--color-azure-blue);" id="lbl-bill-total">₹0.00</span>
                     </div>
                 </div>
-                <div class="form-group">
-                    <div class="input-box">
-                        <i class="mdi mdi-note-text-outline"></i>
-                        <input type="text" id="bill-notes" class="form-control" placeholder="Notes / Payment Instructions">
-                    </div>
-                </div>
-            </div>
 
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                <div class="section-hdr" style="margin:0;"><i class="mdi mdi-package-variant-closed"></i> Line Items Manager</div>
-                <button class="btn btn-outline" style="padding: 6px 12px; font-size: 12px;" onclick="addItemRow()">+ Add Row</button>
+                <button class="btn btn-block" id="btn-save-invoice" style="padding: 12px; font-size: 14px;" onclick="saveNewBill()"><i class="mdi mdi-check-circle-outline"></i> Generate & Save Invoice</button>
+                <button class="btn btn-outline btn-block" id="btn-cancel-edit" style="display: none; margin-top: 8px; padding: 10px; font-size: 13px;" onclick="cancelEditing()"><i class="mdi mdi-cancel"></i> Cancel Edit</button>
             </div>
-
-            <div id="line-items-container">
-                <!-- Dynamic item rows -->
-            </div>
-
-            <div class="card" style="display: flex; justify-content: space-between; align-items: center;">
-                <span style="font-weight: 700; font-size: 15px;">Total Amount:</span>
-                <span id="grand-total-lbl" style="font-size: 20px; font-weight: 700; color: var(--color-azure-blue);">₹0.00</span>
-            </div>
-
-            <button class="btn btn-block" style="padding: 14px; font-size: 15px;" onclick="saveInvoice()"><i class="mdi mdi-content-save-outline"></i> Save Invoice (Offline & Cloud Sync)</button>
         </div>
 
         <!-- SCREEN 3: REVIEW BILLS -->
         <div id="screen-review" class="screen">
-            <div class="section-hdr"><i class="mdi mdi-file-search-outline"></i> Review & Manage Invoices</div>
-            
-            <div class="form-group">
-                <div class="input-box">
-                    <i class="mdi mdi-magnify"></i>
-                    <input type="text" id="search-input" class="form-control" placeholder="Search customer or invoice number..." oninput="renderReviewList()">
-                </div>
+            <div class="card" style="margin-bottom: 10px; padding: 10px 12px;">
+                <div class="input-box"><i class="mdi mdi-magnify"></i><input type="text" id="search-bills" class="form-control" placeholder="Search by Client, Bill No, or Date..." onkeyup="renderReviewList()"></div>
             </div>
 
-            <div id="review-invoices-list">
-                <!-- Dynamic review cards -->
+            <div class="section-hdr"><i class="mdi mdi-file-document-multiple-outline"></i> Saved Invoices</div>
+            <div id="all-invoices-list">
+                <!-- Dynamic items -->
             </div>
         </div>
 
         <!-- SCREEN 4: SETTINGS -->
         <div id="screen-settings" class="screen">
-            <div class="section-hdr"><i class="mdi mdi-cog-transfer-outline"></i> Business Branding & Cloud Sync</div>
-            
-            <div class="card">
-                <h3 style="font-size: 14px; color: var(--color-azure-blue); margin-bottom: 10px;">🏢 Business Branding & Header</h3>
+            <div class="card" style="margin-bottom: 12px;">
+                <h2 style="font-size: 16px; font-weight: 700; color: var(--color-azure-blue); margin-bottom: 12px;">⚙️ Invoice Header & Branding</h2>
+                
                 <div class="form-group">
-                    <div class="input-box"><i class="mdi mdi-domain"></i><input type="text" id="cfg-bname" class="form-control" placeholder="Business Name" value="Vishwakarma Enterprises"></div>
+                    <div class="input-box"><i class="mdi mdi-domain"></i><input type="text" id="cfg-bname" class="form-control" placeholder="Business Name"></div>
                 </div>
                 <div class="form-group">
-                    <div class="input-box"><i class="mdi mdi-text-short"></i><input type="text" id="cfg-bsub" class="form-control" placeholder="Subtitle" value="Specialist in : Wooden Furnitures"></div>
+                    <div class="input-box"><i class="mdi mdi-text-short"></i><input type="text" id="cfg-bsub" class="form-control" placeholder="Business Subtitle"></div>
                 </div>
                 <div class="form-group">
-                    <div class="input-box"><i class="mdi mdi-format-list-bulleted-type"></i><input type="text" id="cfg-tagline2" class="form-control" placeholder="Tagline 2" value="All Types of Beds & TV ShowCase & Wardrobe & Wooden Doors & Office Table & ETC."></div>
+                    <div class="input-box"><i class="mdi mdi-format-header-1"></i><input type="text" id="cfg-top-mantra" class="form-control" placeholder="Top Header / Mantra"></div>
                 </div>
                 <div class="form-group">
-                    <div class="input-box"><i class="mdi mdi-format-header-1"></i><input type="text" id="cfg-mantra" class="form-control" value="|| Shree Ganeshay Namaha ||"></div>
+                    <div class="input-box"><i class="mdi mdi-account-tie-outline"></i><input type="text" id="cfg-proprietor" class="form-control" placeholder="Proprietor Name"></div>
                 </div>
                 <div class="form-group">
-                    <div class="input-box"><i class="mdi mdi-account-tie-outline"></i><input type="text" id="cfg-prop" class="form-control" value="Ramkishor Vishwakarma"></div>
+                    <div class="input-box"><i class="mdi mdi-phone-classic"></i><input type="text" id="cfg-contacts" class="form-control" placeholder="Contacts"></div>
                 </div>
                 <div class="form-group">
-                    <div class="input-box"><i class="mdi mdi-phone-classic"></i><input type="text" id="cfg-phone" class="form-control" value="9096656918 / 9075930480"></div>
+                    <div class="input-box"><i class="mdi mdi-format-quote-close"></i><input type="text" id="cfg-tagline2" class="form-control" placeholder="Tagline 2"></div>
                 </div>
                 <div class="form-group">
-                    <div class="input-box"><i class="mdi mdi-map-marker-outline"></i><input type="text" id="cfg-address" class="form-control" value="Sr. No. 48/13/3, Shrinagar, Opp. Sajangad Transformer, Rahatani Road, Rahatani, Pune - 411017"></div>
+                    <div class="input-box"><i class="mdi mdi-map-marker-outline"></i><input type="text" id="cfg-address" class="form-control" placeholder="Business Address"></div>
                 </div>
+
+                <!-- Logo Image Upload Row -->
                 <div class="form-group">
-                    <label style="font-size: 12px; color: var(--color-pastel-ice); display: block; margin-bottom: 6px; font-weight: 500;">
-                        <i class="mdi mdi-image-filter-center-focus"></i> Business Logo Image File
-                    </label>
-                    <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-                        <input type="file" id="cfg-logo-file" accept="image/*" style="display: none;" onchange="handleLogoFileUpload(event)">
-                        <button type="button" class="btn" onclick="document.getElementById('cfg-logo-file').click()" style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; background: rgba(0, 229, 255, 0.15); border: 1px solid var(--color-azure-blue); color: var(--color-azure-blue); border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600;">
-                            <i class="mdi mdi-upload" style="font-size: 16px;"></i> Choose Logo File
+                    <label style="font-size:11px; color:var(--color-pastel-ice); display:block; margin-bottom:4px;">Official Business Logo</label>
+                    <div style="display:flex; gap:8px;">
+                        <input type="file" id="cfg-logo-file-input" accept="image/*" style="display:none;" onchange="handleLogoUpload(this)">
+                        <button class="btn btn-outline" style="flex:1;" onclick="document.getElementById('cfg-logo-file-input').click()">
+                            <i class="mdi mdi-file-image-outline"></i> Upload Logo File
                         </button>
-                        <button type="button" id="cfg-logo-remove-btn" onclick="removeLogoFile()" style="display: none; align-items: center; gap: 4px; padding: 8px 12px; background: rgba(239, 68, 68, 0.15); border: 1px solid #ef4444; color: #ef4444; border-radius: 8px; cursor: pointer; font-size: 13px;">
-                            <i class="mdi mdi-delete-outline" style="font-size: 16px;"></i> Remove Logo
+                        <button class="btn btn-danger" id="btn-remove-logo" style="display:none;" onclick="removeLogo()">
+                            <i class="mdi mdi-delete-outline"></i> Remove Logo
                         </button>
                     </div>
                     <div id="cfg-logo-preview-box" style="display: none; align-items: center; gap: 12px; margin-top: 10px; padding: 10px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 8px;">
@@ -762,20 +985,94 @@
             </div>
 
             <div class="card">
-                <h3 style="font-size: 14px; color: var(--color-azure-blue); margin-bottom: 10px;">📊 Target Google Sheet & Web Endpoint</h3>
-                <div class="form-group">
-                    <div class="input-box"><i class="mdi mdi-file-spreadsheet-outline"></i><input type="text" id="cfg-sheet-id" class="form-control" placeholder="Google Sheet ID (Optional)"></div>
+                <h3 style="font-size: 14px; color: var(--color-azure-blue); margin-bottom: 10px;">📊 Cloud Database Connection</h3>
+                <div style="display:flex; align-items:center; gap:10px; padding:12px; background:rgba(76, 175, 80, 0.15); border:1px solid rgba(76, 175, 80, 0.4); border-radius:8px; margin-bottom:12px;">
+                    <i class="mdi mdi-cloud-check-outline" style="font-size:24px; color:#4CAF50;"></i>
+                    <div>
+                        <div style="font-size:13px; font-weight:700; color:#4CAF50;">Google Sheets Database Connected</div>
+                        <div style="font-size:11px; color:var(--color-pastel-ice);">Encrypted & Secure Synchronized Storage (Bills & Users)</div>
+                    </div>
                 </div>
                 <div class="form-group">
-                    <div class="input-box"><i class="mdi mdi-google-drive"></i><input type="text" id="cfg-sheet-url" class="form-control" placeholder="Google Apps Script Web App URL (Optional)"></div>
+                    <label style="font-size:11px; color:var(--color-pastel-ice); display:block; margin-bottom:4px;">User Account Email</label>
+                    <div class="input-box"><i class="mdi mdi-email-outline"></i><input type="email" id="cfg-user-email" class="form-control" placeholder="User Account Email"></div>
                 </div>
-                <button class="btn btn-block" onclick="saveSettings()"><i class="mdi mdi-content-save-outline"></i> Save Branding & Sync Settings</button>
+                <button class="btn btn-block" onclick="saveSettings()"><i class="mdi mdi-content-save-outline"></i> Save Branding Settings</button>
+            </div>
+        </div>
+
+        <!-- SCREEN 5: USERS PROFILE TAB -->
+        <div id="screen-users" class="screen">
+            <div class="card">
+                <h2 style="font-size: 16px; font-weight: 700; color: var(--color-azure-blue); margin-bottom: 12px;">👤 Registered User & Business Profile</h2>
+                
+                <div class="form-group">
+                    <label style="font-size:11px; color:var(--color-pastel-ice);">Business Name *</label>
+                    <div class="input-box"><i class="mdi mdi-domain"></i><input type="text" id="user-bname" class="form-control"></div>
+                </div>
+                <div class="form-group">
+                    <label style="font-size:11px; color:var(--color-pastel-ice);">Subtitle</label>
+                    <div class="input-box"><i class="mdi mdi-text-short"></i><input type="text" id="user-subtitle" class="form-control"></div>
+                </div>
+                <div class="form-group">
+                    <label style="font-size:11px; color:var(--color-pastel-ice);">Tagline</label>
+                    <div class="input-box"><i class="mdi mdi-format-quote-open"></i><input type="text" id="user-tagline" class="form-control"></div>
+                </div>
+                <div class="form-group">
+                    <label style="font-size:11px; color:var(--color-pastel-ice);">Mantra</label>
+                    <div class="input-box"><i class="mdi mdi-format-header-1"></i><input type="text" id="user-mantra" class="form-control"></div>
+                </div>
+                <div class="form-group">
+                    <label style="font-size:11px; color:var(--color-pastel-ice);">Owner / Proprietor *</label>
+                    <div class="input-box"><i class="mdi mdi-account-tie-outline"></i><input type="text" id="user-owner" class="form-control"></div>
+                </div>
+                <div class="form-group">
+                    <label style="font-size:11px; color:var(--color-pastel-ice);">Contact Number *</label>
+                    <div class="input-box"><i class="mdi mdi-phone-classic"></i><input type="text" id="user-number" class="form-control"></div>
+                </div>
+                <div class="form-group">
+                    <label style="font-size:11px; color:var(--color-pastel-ice);">Address *</label>
+                    <div class="input-box"><i class="mdi mdi-map-marker-outline"></i><input type="text" id="user-address" class="form-control"></div>
+                </div>
+                <div class="form-group">
+                    <label style="font-size:11px; color:var(--color-pastel-ice);">Logo link or location or path</label>
+                    <div class="input-box">
+                        <i class="mdi mdi-image-filter-center-focus"></i>
+                        <input type="text" id="user-logo-path" class="form-control">
+                        <button class="btn btn-outline" style="margin-left:6px; padding:6px 10px; font-size:11px; white-space:nowrap;" onclick="document.getElementById('user-logo-file').click()"><i class="mdi mdi-file-image-outline"></i> Pick Logo</button>
+                        <input type="file" id="user-logo-file" accept="image/*" style="display:none;" onchange="handleLogoFileSelect(this, 'user-logo-path')">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label style="font-size:11px; color:var(--color-pastel-ice);">Email Address *</label>
+                    <div class="input-box"><i class="mdi mdi-email-outline"></i><input type="email" id="user-email" class="form-control"></div>
+                </div>
+                <div class="form-group">
+                    <label style="font-size:11px; color:var(--color-pastel-ice);">New Password (leave blank to keep current)</label>
+                    <div class="input-box"><i class="mdi mdi-lock-outline"></i><input type="password" id="user-password" class="form-control"></div>
+                </div>
+                <div class="form-group">
+                    <label style="font-size:11px; color:var(--color-pastel-ice);">Confirm New Password</label>
+                    <div class="input-box"><i class="mdi mdi-lock-check-outline"></i><input type="password" id="user-confirm-password" class="form-control"></div>
+                </div>
+
+                <button class="btn btn-block" style="padding:12px; margin-top:10px;" onclick="saveUserProfile()"><i class="mdi mdi-content-save-outline"></i> 💾 SAVE & UPDATE USER PROFILE</button>
+            </div>
+
+            <div class="card">
+                <h3 style="font-size: 14px; color: var(--color-azure-blue); margin-bottom: 8px;">👥 Registered Accounts Overview</h3>
+                <p id="users-count-label" style="font-size:13px; font-weight:700; margin-bottom:4px;">Total Registered Users: 0</p>
+                <p id="users-active-label" style="font-size:12px; color:var(--color-pastel-ice);">Active Session: None</p>
+            </div>
+
+            <div style="margin-top:14px; margin-bottom:20px;">
+                <button class="btn btn-danger btn-block" style="padding:12px;" onclick="logoutUser()"><i class="mdi mdi-logout-variant"></i> 🚪 Logout & Switch User Account</button>
             </div>
         </div>
 
     </main>
 
-    <!-- Modal Print Viewer (Exact Replica of Desktop PDF Layout) -->
+    <!-- Modal Print Viewer -->
     <div id="modal-overlay" class="modal-overlay">
         <div class="modal-card">
             <div class="modal-header">
@@ -783,23 +1080,20 @@
                 <i class="mdi mdi-close" style="font-size: 22px; cursor: pointer; color:var(--color-ice-white);" onclick="closeModal()"></i>
             </div>
             <div class="modal-body">
-                
-                <!-- Printable Desktop Replica Sheet -->
-                <div id="printable-sheet">
-                    <!-- Dynamic Sheet Rendered Here -->
-                </div>
-
+                <div id="printable-sheet"></div>
             </div>
             <div class="modal-footer">
                 <button class="btn btn-outline" onclick="closeModal()">Close</button>
-                <button class="btn btn-success" onclick="shareCurrentWhatsApp()"><i class="mdi mdi-whatsapp"></i> WhatsApp</button>
-                <button class="btn" onclick="executePrint()"><i class="mdi mdi-printer"></i> Native PDF / Print</button>
+                <button class="btn btn-warning" onclick="editCurrentBill()"><i class="mdi mdi-pencil-outline"></i> Edit Invoice</button>
+                <button class="btn btn-danger" onclick="deleteCurrentBill()"><i class="mdi mdi-delete-outline"></i> Delete Invoice</button>
+                <button class="btn btn-success" onclick="shareCurrentPdf()"><i class="mdi mdi-share-variant"></i> Share PDF (WhatsApp / Email)</button>
+                <button class="btn" onclick="executePrint()"><i class="mdi mdi-printer"></i> Print</button>
             </div>
         </div>
     </div>
 
     <!-- Bottom Navigation Bar -->
-    <nav class="bottom-nav">
+    <nav class="bottom-nav" id="main-bottom-nav" style="display:none;">
         <div class="nav-item active" onclick="switchTab('overview', this)">
             <i class="mdi mdi-view-dashboard-variant-outline"></i>
             <span>Overview</span>
@@ -816,10 +1110,18 @@
             <i class="mdi mdi-cog-transfer-outline"></i>
             <span>Settings</span>
         </div>
+        <div class="nav-item" onclick="switchTab('users', this)">
+            <i class="mdi mdi-account-circle-outline"></i>
+            <span>Users</span>
+        </div>
     </nav>
 
     <script>
         const SIG_B64 = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAASwAAABkCAYAAAA8AQ3AAAABsklEQVR4nO3dwU3DQABFwQ2iAOgjrbgXOnBcU1pJH6SD5QL3CJCcZ83c7b+nJ+1pT3POAVDwsvcBAB4lWECGYAEZggVkCBaQIVhAhmABGYIFZAgWkCFYQIZgARmCBWQIFpAhWECGYAEZggVkCBaQIVhAhmABGYIFZAgWkCFYQIZgARmCBWQIFpAhWECGYAEZggVkCBaQIVhAhmABGYIFZAgWkCFYQMbr3gf4cV7Wyxhj/YdfbbfrdrFly9bxPE2wvr3frtv9tx+fl/VtjPFhy5atY3IlBDIEC8gQLCBDsIAMwQIyBAvIECwgQ7CADMECMgQLyBAsIEOwgAzBAjIEC8gQLCBDsIAMwQIyBAvIECwgQ7CAjGd7hOLzvPz5EZHNli1bx3Sac+59BoCHuBICGYIFZAgWkCFYQIZgARmCBWQIFpAhWECGYAEZggVkCBaQIVhAhmABGYIFZAgWkCFYQIZgARmCBWQIFpAhWECGYAEZggVkCBaQIVhAhmABGYIFZAgWkCFYQIZgARmCBWQIFpAhWECGYAEZggVkCBaQIVhAhmABGYIFZAgWkCFYQIZgARlfRmpmD3cHY+AAAAAASUVORK5CYII=";
+
+        // User accounts storage
+        let users = JSON.parse(localStorage.getItem('v_billings_users') || '{}');
+        let activeUserEmail = localStorage.getItem('v_billings_active_user') || null;
 
         // App Settings
         let settings = JSON.parse(localStorage.getItem('v_billings_settings') || JSON.stringify({
@@ -828,643 +1130,1039 @@
             tagline2: "All Types of Beds & TV ShowCase & Wardrobe & Wooden Doors & Office Table & ETC.",
             logo_url: "",
             top_mantra: "|| Shree Ganeshay Namaha ||",
-            proprietor: "Ramkishor\nVishwakarma",
-            contacts: "9096656918\n9075930480",
-            address: "Sr. No. 48/13/3, Shrinagar, Opp. Sajangad Transformer, Rahatani Road, Rahatani, Pune - 411017",
-            sheet_id: "",
-            sheet_url: ""
+            proprietor: "Ramkishor Vishwakarma",
+            contacts: "9096656918 / 9075930480",
+            address: "Sr. No. 48/13/3, Rahatani Road, Rahatani, Pune - 411017",
+            sheet_id: "AKfycbzxdyVF-KVsP_MrqqypEG3t_R16NYmIrR-cACFR-VRvqClhyuLubpGdbV6lxOBuSEkL",
+            sheet_url: "https://script.google.com/macros/s/AKfycbzxdyVF-KVsP_MrqqypEG3t_R16NYmIrR-cACFR-VRvqClhyuLubpGdbV6lxOBuSEkL/exec",
+            user_email: "info@vishwakarmaenterprises.com"
         }));
 
-        // Storage Bills State
+        // Storage Bills State (Start empty for clean installation)
         let bills = JSON.parse(localStorage.getItem('v_billings_bills') || '[]');
         let currentViewingBill = null;
-        
-        if (bills.length === 0) {
-            bills = [{
-                bill_id: "inv_full_demo",
-                b_num: "INV-20260314001",
-                c_name: "Suraj",
-                c_phone: "9096119250",
-                amount: 182125,
-                notes: "",
-                date: "14-03-2026",
-                synced: false,
-                items: [
-                    { category: "Bedroom 1", description: "Bed", remark: "6 X 6.5 = 39sqftX300Rs.", price: 11700 },
-                    { category: "Bedroom 1", description: "Wardrobe", remark: "6.5 X 8 = 52sqftX350Rs.", price: 18200 },
-                    { category: "Bedroom 1", description: "Side Table", remark: "2.5 X 1.5 = 3.75sqftX300Rs.", price: 1125 },
-                    { category: "Bedroom 1", description: "Dressing Table", remark: "6 X 2.5 = 15sqftX300Rs.", price: 4500 },
-                    { category: "Bedroom 1", description: "Panelling above bed", remark: "150Rs. per sqft", price: 0 },
+        let editingBillId = null;
 
-                    { category: "Bedroom 2", description: "Bed", remark: "5 X 6.5 = 32.5sqftX300Rs.", price: 9750 },
-                    { category: "Bedroom 2", description: "Wardrobe", remark: "6.5 X 8 = 52sqftX350Rs.", price: 18200 },
-                    { category: "Bedroom 2", description: "Side Table", remark: "3 X 1.5 = 4.5sqftX300Rs.", price: 1350 },
-                    { category: "Bedroom 2", description: "Study Table", remark: "3 X 2.5 = 7.5sqftX200Rs.", price: 1500 },
-                    { category: "Bedroom 2", description: "Bookself", remark: "3 X 2.5 = 7.5sqftX300Rs.", price: 2250 },
-
-                    { category: "Bedroom 3", description: "Bed", remark: "6.5 X 6.5 = 42.25sqftX300Rs.", price: 12675 },
-                    { category: "Bedroom 3", description: "Wardrobe", remark: "5.5 X 8 = 44sqftX350Rs.", price: 15400 },
-                    { category: "Bedroom 3", description: "Table", remark: "3 X 2.5 = 7.5sqftX200Rs.", price: 1500 },
-                    { category: "Bedroom 3", description: "Bookself", remark: "3 X 2.5 = 7.5sqftX300Rs.", price: 2250 },
-
-                    { category: "Hall", description: "TV Unit", remark: "10 X 9 = 90sqftX300Rs.", price: 27000 },
-                    { category: "Hall", description: "Panelling", remark: "7 X 8.5 = 59.5sqftX150Rs.", price: 8925 },
-                    { category: "Hall", description: "Panelling", remark: "7 X 8.5 = 59.5sqftX150Rs.", price: 8925 },
-
-                    { category: "Kitchen", description: "Crockery", remark: "7 X 4 = 28sqftX300Rs.", price: 8400 },
-                    { category: "Kitchen", description: "Loft", remark: "12 X 4 = 48sqftX300Rs.", price: 14400 },
-                    { category: "Kitchen", description: "Kitchen Ota", remark: "6 X 2.5 = 15sqftX250Rs.", price: 3750 },
-                    { category: "Kitchen", description: "Kitchen Ota", remark: "5 X 2.5 = 12.5sqftX250Rs.", price: 3125 },
-                    { category: "Kitchen", description: "Shoe Rack", remark: "8 X 3 = 24sqftX300Rs.", price: 7200 }
-                ]
-            }];
-            localStorage.setItem('v_billings_bills', JSON.stringify(bills));
+        // Screen & Navigation Management
+        function showAuthScreen(screenName) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById('main-app-header').style.display = 'none';
+            document.getElementById('main-bottom-nav').style.display = 'none';
+            
+            const targetScreen = document.getElementById('screen-' + screenName);
+            if (targetScreen) targetScreen.classList.add('active');
         }
 
-        // Initialize App
-        document.addEventListener('DOMContentLoaded', () => {
+        function enterMainApp(initialTab = 'overview') {
+            if (!activeUserEmail || !users[activeUserEmail]) {
+                showAuthScreen('login');
+                return;
+            }
+            document.getElementById('main-app-header').style.display = 'flex';
+            document.getElementById('main-bottom-nav').style.display = 'flex';
+            
+            const navItem = document.querySelector(`.nav-item[onclick*="${initialTab}"]`);
+            switchTab(initialTab, navItem);
             loadBrandingUI();
-            resetBillNumber();
-            addItemRow();
             renderDashboard();
+            loadUserProfileUI();
+        }
 
-            // Background Auto-Sync Timer
-            setInterval(autoSyncBackground, 10000);
-            window.addEventListener('online', autoSyncBackground);
-        });
+        function handleGetStarted() {
+            if (activeUserEmail && users[activeUserEmail]) {
+                enterMainApp('overview');
+            } else {
+                showAuthScreen('login');
+            }
+        }
 
+        function switchTab(tabId, el) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+            const targetScreen = document.getElementById('screen-' + tabId);
+            if (targetScreen) targetScreen.classList.add('active');
+            if (el) el.classList.add('active');
+
+            if (tabId === 'overview') renderDashboard();
+            if (tabId === 'review') renderReviewList();
+            if (tabId === 'settings') loadSettingsUI();
+            if (tabId === 'users') loadUserProfileUI();
+        }
+
+        // Auth Logic
+        async function handleLoginSubmit() {
+            const email = (document.getElementById('login-email').value || '').trim().toLowerCase();
+            const password = (document.getElementById('login-password').value || '').trim();
+
+            if (!email || !password) {
+                alert("Please enter both Email Address and Password.");
+                return;
+            }
+
+            // 1. Check local credentials first
+            if (users[email] && users[email].password === password) {
+                activeUserEmail = email;
+                localStorage.setItem('v_billings_active_user', email);
+                applyUserToSettings(users[email]);
+                enterMainApp('overview');
+                manualSync(false);
+                return;
+            }
+
+            // 2. Verify with Cloud Database "Users" tab
+            const targetUrl = (settings.sheet_url || '').trim();
+            if (targetUrl) {
+                showTopToast("⏳ Verifying login credentials with Cloud Database...", "success", 3500);
+                try {
+                    let res = await fetch(targetUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify({ action: "login_user", email: email, password: password })
+                    });
+                    let resJson = await res.json();
+                    if (resJson && resJson.status === 'success' && resJson.user) {
+                        let u = resJson.user;
+                        users[email] = u;
+                        localStorage.setItem('v_billings_users', JSON.stringify(users));
+
+                        activeUserEmail = email;
+                        localStorage.setItem('v_billings_active_user', email);
+                        applyUserToSettings(u);
+                        showTopToast("🎉 Cloud Login Successful!", "success", 3000);
+                        enterMainApp('overview');
+                        manualSync(false);
+                        return;
+                    }
+                } catch(err) {
+                    console.log("Cloud login error:", err);
+                }
+            }
+
+            alert("Invalid email or password. Please check your credentials or register.");
+        }
+
+        function handleRegisterSubmit() {
+            const bname = (document.getElementById('reg-business-name').value || '').trim();
+            const subtitle = (document.getElementById('reg-subtitle').value || '').trim();
+            const tagline = (document.getElementById('reg-tagline').value || '').trim();
+            const mantra = (document.getElementById('reg-mantra').value || '').trim();
+            const owner = (document.getElementById('reg-owner').value || '').trim();
+            const number = (document.getElementById('reg-number').value || '').trim();
+            const address = (document.getElementById('reg-address').value || '').trim();
+            const logoPath = (document.getElementById('reg-logo-path').value || '').trim();
+            const email = (document.getElementById('reg-email').value || '').trim().toLowerCase();
+            const password = (document.getElementById('reg-password').value || '').trim();
+            const confirmPassword = (document.getElementById('reg-confirm-password').value || '').trim();
+
+            if (!email || !password || !confirmPassword || !bname || !owner || !number || !address) {
+                alert("Please fill in all required fields marked with *");
+                return;
+            }
+
+            if (password.length < 6) {
+                alert("Password must be at least 6 characters long.");
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                alert("Password and Confirm Password do not match.");
+                return;
+            }
+
+            if (users[email]) {
+                alert("An account with this email already exists. Please login instead.");
+                return;
+            }
+
+            const userObj = {
+                email, password,
+                business_name: bname,
+                subtitle, tagline, mantra, owner, number, address,
+                logo_path: logoPath
+            };
+
+            users[email] = userObj;
+            localStorage.setItem('v_billings_users', JSON.stringify(users));
+
+            activeUserEmail = email;
+            localStorage.setItem('v_billings_active_user', email);
+            applyUserToSettings(userObj);
+
+            // Sync user registration to Cloud Database ("Users" tab)
+            const targetUrl = (settings.sheet_url || '').trim();
+            if (targetUrl) {
+                fetch(targetUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: "register_user",
+                        email: email,
+                        password: password,
+                        business_name: bname,
+                        subtitle: subtitle,
+                        tagline: tagline,
+                        mantra: mantra,
+                        owner: owner,
+                        number: number,
+                        address: address,
+                        logo_path: logoPath
+                    })
+                }).catch(err => console.log("Cloud user register error:", err));
+            }
+
+            alert("🎉 Registration successful! Account and business profile created.");
+            enterMainApp('overview');
+            manualSync(false);
+        }
+
+        function applyUserToSettings(userObj) {
+            if (!userObj) return;
+            if (userObj.business_name) settings.business_name = userObj.business_name;
+            if (userObj.subtitle) settings.business_subtitle = userObj.subtitle;
+            if (userObj.tagline) settings.tagline2 = userObj.tagline;
+            if (userObj.mantra) settings.top_mantra = userObj.mantra;
+            if (userObj.owner) settings.proprietor = userObj.owner;
+            if (userObj.number) settings.contacts = userObj.number;
+            if (userObj.address) settings.address = userObj.address;
+            if (userObj.logo_path) settings.logo_url = userObj.logo_path;
+            if (userObj.email) settings.user_email = userObj.email;
+
+            localStorage.setItem('v_billings_settings', JSON.stringify(settings));
+            loadBrandingUI();
+        }
+
+        function loadUserProfileUI() {
+            const userObj = activeUserEmail ? users[activeUserEmail] : null;
+            document.getElementById('user-bname').value = (userObj ? userObj.business_name : settings.business_name) || '';
+            document.getElementById('user-subtitle').value = (userObj ? userObj.subtitle : settings.business_subtitle) || '';
+            document.getElementById('user-tagline').value = (userObj ? userObj.tagline : settings.tagline2) || '';
+            document.getElementById('user-mantra').value = (userObj ? userObj.mantra : settings.top_mantra) || '';
+            document.getElementById('user-owner').value = (userObj ? userObj.owner : settings.proprietor) || '';
+            document.getElementById('user-number').value = (userObj ? userObj.number : settings.contacts) || '';
+            document.getElementById('user-address').value = (userObj ? userObj.address : settings.address) || '';
+            document.getElementById('user-logo-path').value = (userObj ? userObj.logo_path : settings.logo_url) || '';
+            document.getElementById('user-email').value = (userObj ? userObj.email : settings.user_email) || '';
+            document.getElementById('user-password').value = '';
+            document.getElementById('user-confirm-password').value = '';
+
+            const userCount = Object.keys(users).length;
+            document.getElementById('users-count-label').innerText = `Total Registered Users: ${userCount}`;
+            document.getElementById('users-active-label').innerText = `Active Session: ${activeUserEmail || 'Guest Mode'}`;
+        }
+
+        function saveUserProfile() {
+            const email = (document.getElementById('user-email').value || '').trim().toLowerCase();
+            if (!email) {
+                alert("Email address cannot be empty.");
+                return;
+            }
+
+            const pwd = (document.getElementById('user-password').value || '').trim();
+            const confirmPwd = (document.getElementById('user-confirm-password').value || '').trim();
+
+            let currentUser = users[email] || {};
+
+            if (pwd) {
+                if (pwd.length < 6) {
+                    alert("Password must be at least 6 characters.");
+                    return;
+                }
+                if (pwd !== confirmPwd) {
+                    alert("Passwords do not match.");
+                    return;
+                }
+                currentUser.password = pwd;
+            }
+
+            currentUser.email = email;
+            currentUser.business_name = (document.getElementById('user-bname').value || '').trim();
+            currentUser.subtitle = (document.getElementById('user-subtitle').value || '').trim();
+            currentUser.tagline = (document.getElementById('user-tagline').value || '').trim();
+            currentUser.mantra = (document.getElementById('user-mantra').value || '').trim();
+            currentUser.owner = (document.getElementById('user-owner').value || '').trim();
+            currentUser.number = (document.getElementById('user-number').value || '').trim();
+            currentUser.address = (document.getElementById('user-address').value || '').trim();
+            currentUser.logo_path = (document.getElementById('user-logo-path').value || '').trim();
+
+            users[email] = currentUser;
+            localStorage.setItem('v_billings_users', JSON.stringify(users));
+
+            activeUserEmail = email;
+            localStorage.setItem('v_billings_active_user', email);
+            applyUserToSettings(currentUser);
+
+            alert("✅ User profile and business branding saved successfully!");
+            loadUserProfileUI();
+        }
+
+        function logoutUser() {
+            activeUserEmail = null;
+            localStorage.removeItem('v_billings_active_user');
+            showAuthScreen('splash');
+        }
+
+        function handleLogoFileSelect(inputEl, targetFieldId) {
+            if (inputEl.files && inputEl.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById(targetFieldId).value = e.target.result;
+                };
+                reader.readAsDataURL(inputEl.files[0]);
+            }
+        }
+
+        // Branding UI sync
         function loadBrandingUI() {
             document.getElementById('app-header-title').innerText = settings.business_name || "Vishwakarma Enterprises";
             document.getElementById('app-header-sub').innerText = settings.business_subtitle || "Specialist in : Wooden Furnitures";
 
-            document.getElementById('ov-bname').innerText = settings.business_name;
-            document.getElementById('ov-bsub').innerText = settings.business_subtitle;
-            
-            const propDisp = (settings.proprietor || "Ramkishor Vishwakarma").replace('\n', ' ');
-            const phoneDisp = (settings.contacts || "9096656918 / 9075930480").replace('\n', ' / ');
-            document.getElementById('ov-bcontact').innerText = `Proprietor: ${propDisp} • 📞 ${phoneDisp}`;
-
-            if (settings.logo_url && settings.logo_url.trim() !== "") {
-                const imgEl = document.getElementById('app-logo-img');
-                imgEl.src = settings.logo_url;
-                imgEl.style.display = 'block';
-                document.getElementById('app-logo-icon').style.display = 'none';
+            const logoImg = document.getElementById('app-logo-img');
+            const logoIcon = document.getElementById('app-logo-icon');
+            if (settings.logo_url) {
+                logoImg.src = settings.logo_url;
+                logoImg.style.display = 'block';
+                logoIcon.style.display = 'none';
             } else {
-                document.getElementById('app-logo-img').style.display = 'none';
-                document.getElementById('app-logo-icon').style.display = 'block';
+                logoImg.style.display = 'none';
+                logoIcon.style.display = 'block';
             }
 
-            // Fill Settings Form
-            document.getElementById('cfg-bname').value = settings.business_name || "";
-            document.getElementById('cfg-bsub').value = settings.business_subtitle || "";
-            document.getElementById('cfg-tagline2').value = settings.tagline2 || "";
-            document.getElementById('cfg-logo-data').value = settings.logo_url || "";
-
-            if (settings.logo_url && settings.logo_url.trim() !== "") {
-                const prevImg = document.getElementById('cfg-logo-preview-img');
-                if (prevImg) prevImg.src = settings.logo_url;
-                const prevFilename = document.getElementById('cfg-logo-filename');
-                if (prevFilename) prevFilename.innerText = "Current Active Logo";
-                const prevBox = document.getElementById('cfg-logo-preview-box');
-                if (prevBox) prevBox.style.display = 'flex';
-                const remBtn = document.getElementById('cfg-logo-remove-btn');
-                if (remBtn) remBtn.style.display = 'inline-flex';
-            } else {
-                removeLogoFile();
-            }
-
-            document.getElementById('cfg-mantra').value = settings.top_mantra || "";
-            document.getElementById('cfg-prop').value = settings.proprietor || "";
-            document.getElementById('cfg-phone').value = settings.contacts || "";
-            document.getElementById('cfg-address').value = settings.address || "";
-            document.getElementById('cfg-sheet-id').value = settings.sheet_id || "";
-            document.getElementById('cfg-sheet-url').value = settings.sheet_url || "";
+            document.getElementById('ov-bname').innerText = settings.business_name || "Vishwakarma Enterprises";
+            document.getElementById('ov-bsub').innerText = settings.business_subtitle || "Specialist in : Wooden Furnitures";
+            document.getElementById('ov-bcontact').innerText = `Proprietor: ${settings.proprietor || ''} • 📞 ${settings.contacts || ''}`;
         }
 
-        function handleLogoFileUpload(e) {
-            const file = e.target.files[0];
-            if (!file) return;
-            
-            if (!file.type.startsWith('image/')) {
-                alert('Please select a valid image file (PNG, JPG, WEBP, etc.)');
-                return;
-            }
-
-            if (file.size > 3 * 1024 * 1024) {
-                alert('Image file size is too large. Please select an image smaller than 3MB.');
-                return;
-            }
-
-            const reader = new FileReader();
-            reader.onload = function(evt) {
-                const b64Data = evt.target.result;
-                document.getElementById('cfg-logo-data').value = b64Data;
-                
-                const prevImg = document.getElementById('cfg-logo-preview-img');
-                if (prevImg) prevImg.src = b64Data;
-                const prevFilename = document.getElementById('cfg-logo-filename');
-                if (prevFilename) prevFilename.innerText = file.name + ` (${(file.size / 1024).toFixed(1)} KB)`;
-                const prevBox = document.getElementById('cfg-logo-preview-box');
-                if (prevBox) prevBox.style.display = 'flex';
-                const remBtn = document.getElementById('cfg-logo-remove-btn');
-                if (remBtn) remBtn.style.display = 'inline-flex';
-            };
-            reader.readAsDataURL(file);
-        }
-
-        function removeLogoFile() {
-            const logoData = document.getElementById('cfg-logo-data');
-            if (logoData) logoData.value = "";
-            const logoFile = document.getElementById('cfg-logo-file');
-            if (logoFile) logoFile.value = "";
-            const prevImg = document.getElementById('cfg-logo-preview-img');
-            if (prevImg) prevImg.src = "";
-            const prevBox = document.getElementById('cfg-logo-preview-box');
-            if (prevBox) prevBox.style.display = 'none';
-            const remBtn = document.getElementById('cfg-logo-remove-btn');
-            if (remBtn) remBtn.style.display = 'none';
-        }
-
-        function saveSettings() {
-            settings = {
-                business_name: document.getElementById('cfg-bname').value.trim() || "Vishwakarma Enterprises",
-                business_subtitle: document.getElementById('cfg-bsub').value.trim() || "Specialist in : Wooden Furnitures",
-                tagline2: document.getElementById('cfg-tagline2').value.trim() || "All Types of Beds & TV ShowCase & Wardrobe & Wooden Doors & Office Table & ETC.",
-                logo_url: document.getElementById('cfg-logo-data').value.trim(),
-                top_mantra: document.getElementById('cfg-mantra').value.trim(),
-                proprietor: document.getElementById('cfg-prop').value.trim(),
-                contacts: document.getElementById('cfg-phone').value.trim(),
-                address: document.getElementById('cfg-address').value.trim(),
-                sheet_id: document.getElementById('cfg-sheet-id').value.trim(),
-                sheet_url: document.getElementById('cfg-sheet-url').value.trim()
-            };
-            localStorage.setItem('v_billings_settings', JSON.stringify(settings));
-            loadBrandingUI();
-            alert('Settings saved successfully!');
-        }
-
-        function switchTab(screenId, navEl) {
-            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-            
-            document.getElementById(`screen-${screenId}`).classList.add('active');
-            navEl.classList.add('active');
-
-            if (screenId === 'overview') renderDashboard();
-            if (screenId === 'review') renderReviewList();
-        }
-
-        function resetBillNumber() {
-            const now = new Date();
-            const timeStr = now.getFullYear() +
-                String(now.getMonth()+1).padStart(2,'0') +
-                String(now.getDate()).padStart(2,'0') +
-                String(now.getHours()).padStart(2,'0') +
-                String(now.getMinutes()).padStart(2,'0') +
-                String(now.getSeconds()).padStart(2,'0');
-            document.getElementById('bill-num').value = `INV-${timeStr}`;
+        // Dashboard & Metrics
+        function getFilteredBills() {
+            if (!activeUserEmail) return bills;
+            return bills.filter(b => !b.user_email || b.user_email.toLowerCase() === activeUserEmail.toLowerCase());
         }
 
         function renderDashboard() {
-            const totalCount = bills.length;
-            const totalRevenue = bills.reduce((acc, b) => acc + parseFloat(b.amount || 0), 0);
-            const unsyncedCount = bills.filter(b => !b.synced).length;
+            const userBills = getFilteredBills();
+            let totalAmt = userBills.reduce((acc, b) => acc + (parseFloat(b.amount) || 0), 0);
+            
+            document.getElementById('metric-bills-count').innerText = userBills.length;
+            document.getElementById('metric-total-revenue').innerText = `₹${totalAmt.toLocaleString('en-IN')}`;
 
-            document.getElementById('metric-bills-count').innerText = totalCount;
-            document.getElementById('metric-total-revenue').innerText = `₹${totalRevenue.toLocaleString('en-IN')}`;
-            document.getElementById('metric-sync-status').innerText = unsyncedCount > 0 ? `${unsyncedCount} Pending` : 'Synced';
-            document.getElementById('metric-sync-status').style.color = unsyncedCount > 0 ? '#FFC107' : '#4CAF50';
+            const recentContainer = document.getElementById('recent-invoices-list');
+            recentContainer.innerHTML = '';
 
-            const syncHeader = document.getElementById('header-sync-status');
-            if (unsyncedCount > 0) {
-                syncHeader.className = 'sync-badge-header offline';
-                syncHeader.innerHTML = `<i class="mdi mdi-cloud-sync-outline"></i> ${unsyncedCount} Pending`;
-            } else {
-                syncHeader.className = 'sync-badge-header';
-                syncHeader.innerHTML = `<i class="mdi mdi-cloud-check-outline"></i> Auto-Synced`;
+            let recentItems = userBills.slice(0, 5);
+            if (recentItems.length === 0) {
+                recentContainer.innerHTML = '<div style="text-align:center; padding:20px; font-size:12px; color:var(--color-pastel-ice);">No invoices created yet.</div>';
+                return;
             }
 
-            const container = document.getElementById('recent-invoices-list');
-            container.innerHTML = '';
-
-            bills.slice(0, 7).forEach(bill => {
-                const item = document.createElement('div');
-                item.className = 'recent-item';
-                item.onclick = () => openModal(bill);
-                item.innerHTML = `
+            recentItems.forEach(b => {
+                let div = document.createElement('div');
+                div.className = 'recent-item';
+                div.onclick = () => openBillModal(b);
+                div.innerHTML = `
                     <div class="recent-left">
-                        <i class="mdi ${bill.synced ? 'mdi-cloud-check-outline' : 'mdi-harddisk offline'}"></i>
+                        <i class="mdi mdi-check-circle ${b.synced ? '' : 'offline'}"></i>
                         <div>
-                            <div class="recent-bnum">${bill.b_num}</div>
-                            <div class="recent-cname">${bill.c_name}</div>
+                            <div class="recent-bnum">${b.b_num}</div>
+                            <div class="recent-cname">${b.c_name} • ${b.date}</div>
                         </div>
                     </div>
                     <div class="recent-right">
-                        <div class="recent-amt">₹${parseFloat(bill.amount).toLocaleString('en-IN')}</div>
+                        <div class="recent-amt">₹${(parseFloat(b.amount)||0).toLocaleString('en-IN')}</div>
+                        <div style="font-size:10px; color:${b.synced ? '#4CAF50' : '#FFC107'};">${b.synced ? 'Synced' : 'Pending Cloud'}</div>
                     </div>
-                    <i class="mdi mdi-eye-outline" style="font-size: 20px; color: var(--color-azure-blue); margin-left: 10px;"></i>
                 `;
-                container.appendChild(item);
+                recentContainer.appendChild(div);
             });
         }
 
-        function addItemRow(cat = '', desc = '', rem = '', price = '') {
+        // Create Bill Line Items logic
+        // Create Bill Line Items & Subtractive Row logic
+        function resetBillNumber() {
+            editingBillId = null;
+            const titleEl = document.getElementById('create-screen-title');
+            if (titleEl) titleEl.innerText = "✍️ Create New Invoice";
+            const btnSave = document.getElementById('btn-save-invoice');
+            if (btnSave) btnSave.innerHTML = '<i class="mdi mdi-check-circle-outline"></i> Generate & Save Invoice';
+            const btnCancel = document.getElementById('btn-cancel-edit');
+            if (btnCancel) btnCancel.style.display = 'none';
+
+            const dateStr = new Date().toISOString().replace(/[-T:\.Z]/g, "").substring(0, 14);
+            document.getElementById('bill-bnum').value = `INV-${dateStr}`;
+            document.getElementById('bill-bnum').readOnly = true;
+            document.getElementById('bill-date').value = new Date().toLocaleDateString('en-GB').replace(/\//g, "-");
+            document.getElementById('bill-cname').value = '';
+            document.getElementById('bill-cphone').value = '';
+            document.getElementById('line-items-container').innerHTML = '';
+            removeSubtractiveRow();
+            addItemRow();
+        }
+
+        function cancelEditing() {
+            resetBillNumber();
+            switchTab('review', document.querySelectorAll('.nav-item')[2]);
+        }
+
+        function addItemRow() {
             const container = document.getElementById('line-items-container');
             const row = document.createElement('div');
             row.className = 'line-item-row';
             row.innerHTML = `
                 <div class="row-grid">
-                    <input type="text" class="form-control item-cat" placeholder="Category (e.g. Bedroom 1)" value="${cat}" style="padding-left:10px;">
-                    <input type="text" class="form-control item-desc" placeholder="Item Description (e.g. Bed)" value="${desc}" style="padding-left:10px;">
-                    <button class="btn-icon" onclick="this.closest('.line-item-row').remove(); calcTotal();"><i class="mdi mdi-trash-can-outline"></i></button>
+                    <input type="text" class="form-control item-cat" placeholder="Category (e.g. Hall, Bedroom)">
+                    <input type="text" class="form-control item-desc" placeholder="Description (e.g. Bed, TV Unit)">
+                    <button type="button" class="btn-icon" onclick="removeRow(this)"><i class="mdi mdi-close"></i></button>
                 </div>
                 <div class="row-grid-2">
-                    <input type="text" class="form-control item-rem" placeholder="Remark / Size (e.g. 6 X 6.5 = 39sqftX300Rs.)" value="${rem}" style="padding-left:10px;">
-                    <input type="number" class="form-control item-price" placeholder="Price (₹)" value="${price}" oninput="calcTotal()" style="padding-left:10px;">
+                    <input type="text" class="form-control item-remark" placeholder="Size / Remark (e.g. 6 X 6.5)">
+                    <input type="number" class="form-control item-price" placeholder="Price (₹)" oninput="recalcTotal()">
                 </div>
             `;
             container.appendChild(row);
-            calcTotal();
         }
 
-        function calcTotal() {
-            let total = 0;
-            document.querySelectorAll('.line-item-row').forEach(row => {
-                const price = parseFloat(row.querySelector('.item-price').value || 0);
-                total += price;
+        function removeRow(btn) {
+            const row = btn.closest('.line-item-row');
+            if (document.querySelectorAll('.line-item-row').length > 1) {
+                row.remove();
+                recalcTotal();
+            } else {
+                alert("At least one line item is required.");
+            }
+        }
+
+        function toggleSubtractiveRow() {
+            const box = document.getElementById('subtractive-row-container');
+            if (box) box.style.display = 'block';
+            const btnToggle = document.getElementById('btn-toggle-subtractive');
+            if (btnToggle) btnToggle.style.display = 'none';
+            recalcTotal();
+        }
+
+        function removeSubtractiveRow() {
+            const box = document.getElementById('subtractive-row-container');
+            if (box) box.style.display = 'none';
+            const inputAmt = document.getElementById('subtractive-amount');
+            if (inputAmt) inputAmt.value = '';
+            const btnToggle = document.getElementById('btn-toggle-subtractive');
+            if (btnToggle) btnToggle.style.display = 'block';
+            recalcTotal();
+        }
+
+        function recalcTotal() {
+            let subtotal = 0;
+            document.querySelectorAll('.item-price').forEach(input => {
+                subtotal += parseFloat(input.value) || 0;
             });
-            document.getElementById('grand-total-lbl').innerText = `₹${total.toLocaleString('en-IN', {minimumFractionDigits:2})}`;
-        }
 
-        function saveInvoice() {
-            const bNum = document.getElementById('bill-num').value.trim();
-            const cName = document.getElementById('client-name').value.trim();
-            const cPhone = document.getElementById('client-phone').value.trim();
-            const notes = document.getElementById('bill-notes').value.trim();
+            const subBox = document.getElementById('subtractive-row-container');
+            const isSubtractiveVisible = subBox && subBox.style.display !== 'none';
+            const subAmtInput = document.getElementById('subtractive-amount');
+            const subAmt = (isSubtractiveVisible && subAmtInput) ? (parseFloat(subAmtInput.value) || 0) : 0;
+            const subLabelInput = document.getElementById('subtractive-label');
+            const subLabel = (subLabelInput && subLabelInput.value.trim()) ? subLabelInput.value.trim() : 'Advance Paid';
 
-            const items = [];
-            let totalAmt = 0;
+            const finalTotal = Math.max(0, subtotal - subAmt);
 
-            document.querySelectorAll('.line-item-row').forEach(row => {
-                const cat = row.querySelector('.item-cat').value.trim();
-                const desc = row.querySelector('.item-desc').value.trim();
-                const rem = row.querySelector('.item-rem').value.trim();
-                const price = parseFloat(row.querySelector('.item-price').value || 0);
+            const lblSubtotal = document.getElementById('lbl-bill-subtotal');
+            if (lblSubtotal) lblSubtotal.innerText = `₹${subtotal.toFixed(2)}`;
 
-                if (desc || price > 0 || cat) {
-                    items.push({ category: cat, description: desc, remark: rem, price: price });
-                    totalAmt += price;
+            const boxDeduction = document.getElementById('box-deduction-row');
+            if (boxDeduction) {
+                if (isSubtractiveVisible && subAmt > 0) {
+                    boxDeduction.style.display = 'flex';
+                    document.getElementById('lbl-deduction-title').innerText = `Less: ${subLabel}:`;
+                    document.getElementById('lbl-deduction-amt').innerText = `- ₹${subAmt.toFixed(2)}`;
+                } else {
+                    boxDeduction.style.display = 'none';
                 }
-            });
+            }
 
-            if (!cName || items.length === 0 || totalAmt <= 0) {
-                alert('Please enter Customer Name and at least one item with price.');
+            const lblTotal = document.getElementById('lbl-bill-total');
+            if (lblTotal) lblTotal.innerText = `₹${finalTotal.toFixed(2)}`;
+        }
+
+        function saveNewBill() {
+            const cName = document.getElementById('bill-cname').value.trim();
+            const cPhone = document.getElementById('bill-cphone').value.trim();
+            const bNum = document.getElementById('bill-bnum').value.trim();
+            const dateStr = document.getElementById('bill-date').value.trim();
+
+            if (!cName || !cPhone) {
+                alert("Please enter Client Name and Client Phone/Email.");
                 return;
             }
 
-            const now = new Date();
-            const dStr = String(now.getDate()).padStart(2,'0') + '-' + String(now.getMonth()+1).padStart(2,'0') + '-' + now.getFullYear();
+            let items = [];
+            let subtotalAmt = 0;
+            let rows = document.querySelectorAll('.line-item-row');
 
-            const newBill = {
-                bill_id: 'inv_' + Date.now(),
-                b_num: bNum,
-                c_name: cName,
-                c_phone: cPhone,
-                amount: totalAmt,
-                notes: notes,
-                date: dStr,
-                synced: false,
-                items: items
-            };
+            for (let r of rows) {
+                let cat = r.querySelector('.item-cat').value.trim() || 'General';
+                let desc = r.querySelector('.item-desc').value.trim();
+                let remark = r.querySelector('.item-remark').value.trim();
+                let price = parseFloat(r.querySelector('.item-price').value) || 0;
 
-            bills.unshift(newBill);
-            localStorage.setItem('v_billings_bills', JSON.stringify(bills));
-
-            autoSyncBackground();
-
-            alert(`Invoice ${bNum} saved successfully! Synchronizing to cloud...`);
-            document.getElementById('client-name').value = '';
-            document.getElementById('client-phone').value = '';
-            document.getElementById('bill-notes').value = '';
-            document.getElementById('line-items-container').innerHTML = '';
-            addItemRow();
-            resetBillNumber();
-            
-            switchTab('overview', document.querySelectorAll('.nav-item')[0]);
-        }
-
-        function deleteInvoice(bNum) {
-            if (confirm(`Are you sure you want to delete invoice ${bNum}?`)) {
-                bills = bills.filter(b => b.b_num !== bNum);
-                localStorage.setItem('v_billings_bills', JSON.stringify(bills));
-                renderReviewList();
-                renderDashboard();
+                if (desc || price > 0) {
+                    items.push({ category: cat, description: desc || 'Item', remark, price, amount: price });
+                    subtotalAmt += price;
+                }
             }
+
+            if (items.length === 0) {
+                alert("Please fill in at least one item description or price.");
+                return;
+            }
+
+            const subBox = document.getElementById('subtractive-row-container');
+            const hasSubtractive = subBox && subBox.style.display !== 'none';
+            const subtractiveLabel = hasSubtractive ? (document.getElementById('subtractive-label').value.trim() || 'Advance Paid') : '';
+            const subtractiveAmount = hasSubtractive ? (parseFloat(document.getElementById('subtractive-amount').value) || 0) : 0;
+            const finalTotal = Math.max(0, subtotalAmt - subtractiveAmount);
+
+            if (editingBillId) {
+                let targetIndex = bills.findIndex(b => (b.bill_id === editingBillId || b.b_num === editingBillId));
+                if (targetIndex !== -1) {
+                    bills[targetIndex] = {
+                        ...bills[targetIndex],
+                        b_num: bNum,
+                        c_name: cName,
+                        c_phone: cPhone,
+                        subtotal_amount: subtotalAmt,
+                        subtractive_label: subtractiveLabel,
+                        subtractive_amount: subtractiveAmount,
+                        amount: finalTotal,
+                        date: dateStr,
+                        synced: false,
+                        items: items
+                    };
+                    localStorage.setItem('v_billings_bills', JSON.stringify(bills));
+                    showTopToast("✅ Invoice updated successfully!", "success", 3500);
+                }
+                editingBillId = null;
+            } else {
+                let newBill = {
+                    bill_id: `bill_${Date.now()}`,
+                    b_num: bNum,
+                    c_name: cName,
+                    c_phone: cPhone,
+                    subtotal_amount: subtotalAmt,
+                    subtractive_label: subtractiveLabel,
+                    subtractive_amount: subtractiveAmount,
+                    amount: finalTotal,
+                    notes: "",
+                    date: dateStr,
+                    synced: false,
+                    user_email: activeUserEmail || settings.user_email,
+                    items: items
+                };
+
+                bills.unshift(newBill);
+                localStorage.setItem('v_billings_bills', JSON.stringify(bills));
+                showTopToast("✅ Invoice generated and saved locally!", "success", 3500);
+            }
+
+            resetBillNumber();
+            switchTab('review', document.querySelectorAll('.nav-item')[2]);
+            
+            // Trigger Cloud Sync in Background
+            autoSyncBackground();
         }
 
+        // Review & Search List
         function renderReviewList() {
-            const query = document.getElementById('search-input').value.toLowerCase();
-            const container = document.getElementById('review-invoices-list');
+            const container = document.getElementById('all-invoices-list');
             container.innerHTML = '';
 
-            const filtered = bills.filter(b => 
-                b.b_num.toLowerCase().includes(query) || 
-                b.c_name.toLowerCase().includes(query) ||
-                (b.c_phone && b.c_phone.includes(query))
-            );
+            const query = (document.getElementById('search-bills').value || '').toLowerCase();
+            const userBills = getFilteredBills();
+
+            let filtered = userBills.filter(b => {
+                return (b.c_name || '').toLowerCase().includes(query) ||
+                       (b.b_num || '').toLowerCase().includes(query) ||
+                       (b.date || '').toLowerCase().includes(query);
+            });
 
             if (filtered.length === 0) {
-                container.innerHTML = '<div style="text-align:center; padding:20px; color:var(--color-pastel-ice); font-size:13px;">No invoices found.</div>';
+                container.innerHTML = '<div style="text-align:center; padding:30px; font-size:12px; color:var(--color-pastel-ice);">No matching invoices found.</div>';
                 return;
             }
 
-            filtered.forEach(bill => {
-                const card = document.createElement('div');
-                card.className = 'card';
-                card.innerHTML = `
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
-                        <span style="font-weight:700; color:var(--color-azure-blue); font-size:15px;">${bill.b_num}</span>
-                        <span style="font-size:11px; font-weight:700; color:${bill.synced ? '#4CAF50' : '#FFC107'};">${bill.synced ? '🟢 Synced' : '🟠 Offline'}</span>
+            filtered.forEach(b => {
+                let div = document.createElement('div');
+                div.className = 'recent-item';
+                div.onclick = () => openBillModal(b);
+                div.innerHTML = `
+                    <div class="recent-left">
+                        <i class="mdi mdi-receipt-text-outline" style="color:var(--color-azure-blue);"></i>
+                        <div>
+                            <div class="recent-bnum">${b.b_num}</div>
+                            <div class="recent-cname">${b.c_name} • 📞 ${b.c_phone}</div>
+                        </div>
                     </div>
-                    <div style="font-size:13px; font-weight:700; margin-bottom:4px;">Customer: ${bill.c_name} • 📞 ${bill.c_phone || 'N/A'}</div>
-                    <div style="font-size:12px; color:var(--color-pastel-ice); margin-bottom:10px;">Date: ${bill.date} • Amount: ₹${parseFloat(bill.amount).toLocaleString('en-IN')}</div>
-                    <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                        <button class="btn btn-outline" style="padding:6px 10px; font-size:12px;" onclick='openModalByNum("${bill.b_num}")'><i class="mdi mdi-eye-outline"></i> Preview</button>
-                        <button class="btn btn-success" style="padding:6px 10px; font-size:12px;" onclick='shareWhatsAppByNum("${bill.b_num}")'><i class="mdi mdi-whatsapp"></i> WhatsApp</button>
-                        <button class="btn btn-danger" style="padding:6px 10px; font-size:12px;" onclick='deleteInvoice("${bill.b_num}")'><i class="mdi mdi-trash-can-outline"></i></button>
+                    <div class="recent-right">
+                        <div class="recent-amt">₹${(parseFloat(b.amount)||0).toLocaleString('en-IN')}</div>
+                        <div style="font-size:10px; color:${b.synced ? '#4CAF50' : '#FFC107'};">${b.date} • ${b.synced ? 'Synced' : 'Pending Sync'}</div>
                     </div>
                 `;
-                container.appendChild(card);
+                container.appendChild(div);
             });
         }
 
-        function openModalByNum(bNum) {
-            const bill = bills.find(b => b.b_num === bNum);
-            if (bill) openModal(bill);
+        // Settings UI
+        function loadSettingsUI() {
+            document.getElementById('cfg-bname').value = settings.business_name || '';
+            document.getElementById('cfg-bsub').value = settings.business_subtitle || '';
+            document.getElementById('cfg-top-mantra').value = settings.top_mantra || '';
+            document.getElementById('cfg-proprietor').value = settings.proprietor || '';
+            document.getElementById('cfg-contacts').value = settings.contacts || '';
+            document.getElementById('cfg-tagline2').value = settings.tagline2 || '';
+            document.getElementById('cfg-address').value = settings.address || '';
+            document.getElementById('cfg-user-email').value = settings.user_email || '';
+
+            if (settings.logo_url) {
+                document.getElementById('cfg-logo-preview-img').src = settings.logo_url;
+                document.getElementById('cfg-logo-preview-box').style.display = 'flex';
+                document.getElementById('btn-remove-logo').style.display = 'inline-flex';
+                document.getElementById('cfg-logo-data').value = settings.logo_url;
+            } else {
+                document.getElementById('cfg-logo-preview-box').style.display = 'none';
+                document.getElementById('btn-remove-logo').style.display = 'none';
+                document.getElementById('cfg-logo-data').value = '';
+            }
         }
 
-        function shareWhatsAppByNum(bNum) {
-            const bill = bills.find(b => b.b_num === bNum);
-            if (bill) shareWhatsApp(bill);
+        function handleLogoUpload(inputEl) {
+            if (inputEl.files && inputEl.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const b64Data = e.target.result;
+                    document.getElementById('cfg-logo-data').value = b64Data;
+                    document.getElementById('cfg-logo-preview-img').src = b64Data;
+                    document.getElementById('cfg-logo-preview-box').style.display = 'flex';
+                    document.getElementById('btn-remove-logo').style.display = 'inline-flex';
+                    document.getElementById('cfg-logo-filename').innerText = `Logo: ${inputEl.files[0].name}`;
+                };
+                reader.readAsDataURL(inputEl.files[0]);
+            }
         }
 
-        function openModal(bill) {
+        function removeLogo() {
+            document.getElementById('cfg-logo-data').value = '';
+            document.getElementById('cfg-logo-preview-box').style.display = 'none';
+            document.getElementById('btn-remove-logo').style.display = 'none';
+            settings.logo_url = '';
+        }
+
+        function saveSettings() {
+            settings.business_name = document.getElementById('cfg-bname').value.trim();
+            settings.business_subtitle = document.getElementById('cfg-bsub').value.trim();
+            settings.top_mantra = document.getElementById('cfg-top-mantra').value.trim();
+            settings.proprietor = document.getElementById('cfg-proprietor').value.trim();
+            settings.contacts = document.getElementById('cfg-contacts').value.trim();
+            settings.tagline2 = document.getElementById('cfg-tagline2').value.trim();
+            settings.address = document.getElementById('cfg-address').value.trim();
+            settings.user_email = document.getElementById('cfg-user-email').value.trim();
+
+            const newLogoData = document.getElementById('cfg-logo-data').value;
+            if (newLogoData) {
+                settings.logo_url = newLogoData;
+            }
+
+            localStorage.setItem('v_billings_settings', JSON.stringify(settings));
+            loadBrandingUI();
+            showTopToast("✅ Settings and business branding saved!", "success", 3000);
+        }
+
+        // Printable Desktop Replica Sheet Modal
+        function openBillModal(bill) {
             currentViewingBill = bill;
-            document.getElementById('modal-bnum').innerText = `🧾 Invoice: ${bill.b_num}`;
-            renderDesktopSheet(bill);
+            document.getElementById('modal-bnum').innerText = `🧾 Invoice Details: ${bill.b_num}`;
+
+            const container = document.getElementById('printable-sheet');
+            container.innerHTML = generatePrintableHtml(bill);
+
             document.getElementById('modal-overlay').classList.add('active');
-        }
-
-        function renderDesktopSheet(bill) {
-            const sheet = document.getElementById('printable-sheet');
-
-            let rowsHtml = '';
-            let globalSr = 1;
-
-            if (bill.items && bill.items.length > 0) {
-                let categoriesMap = new Map();
-                bill.items.forEach(item => {
-                    let cat = (item.category || '').trim();
-                    if (!categoriesMap.has(cat)) {
-                        categoriesMap.set(cat, []);
-                    }
-                    categoriesMap.get(cat).push(item);
-                });
-
-                categoriesMap.forEach((catItems, catName) => {
-                    if (catName && catName.trim() !== '') {
-                        rowsHtml += `
-                            <tr style="border:1px solid #000; background:#ffffff;">
-                                <td colspan="4" style="text-align:center; font-weight:bold; font-size:12px; border:1px solid #000; padding:5px;">
-                                    ${catName}
-                                </td>
-                            </tr>
-                        `;
-                    }
-
-                    catItems.forEach(item => {
-                        let priceVal = parseFloat(item.price || item.amount || 0);
-                        let priceStr = priceVal > 0 ? priceVal.toLocaleString('en-IN', {minimumFractionDigits: 2}) : '-';
-                        
-                        rowsHtml += `
-                            <tr style="border:1px solid #000;">
-                                <td style="text-align:center; border:1px solid #000; font-weight:bold;">${globalSr++}</td>
-                                <td style="text-align:left; border:1px solid #000; padding-left:12px;">${item.description || '-'}</td>
-                                <td style="text-align:center; border:1px solid #000;">${item.remark || '-'}</td>
-                                <td style="text-align:right; border:1px solid #000; padding-right:12px;">${priceStr}</td>
-                            </tr>
-                        `;
-                    });
-                });
-            }
-
-            const formattedTotal = parseFloat(bill.amount || 0).toLocaleString('en-IN', {minimumFractionDigits: 2});
-            const propFmt = (settings.proprietor || 'Ramkishor\nVishwakarma').replace('\n', '<br>');
-            const phoneFmt = (settings.contacts || '9096656918\n9075930480').replace('\n', '<br>');
-
-            let logoContent = `<div class="logo-circle-inner">VE</div>`;
-            if (settings.logo_url && settings.logo_url.trim() !== '') {
-                logoContent = `<img src="${settings.logo_url}" style="width:100%; height:100%; object-fit:contain;">`;
-            }
-
-            sheet.innerHTML = `
-                <div class="desktop-invoice-sheet">
-                    
-                    <!-- 1. Header Box (3 Columns) -->
-                    <div class="desktop-hdr-box">
-                        <div class="desktop-hdr-left">
-                            <div class="logo-circle">
-                                ${logoContent}
-                            </div>
-                        </div>
-
-                        <div class="desktop-hdr-mid">
-                            <div style="font-weight:bold; font-size:11px; margin-bottom:2px;">${settings.top_mantra}</div>
-                            <div style="font-weight:900; font-size:24px; color:#000; line-height:1.15; font-family:Arial, sans-serif;">${settings.business_name}</div>
-                            <div style="font-weight:bold; font-size:12px; margin-top:2px; color:#000;">${settings.business_subtitle}</div>
-                            <div style="font-weight:bold; font-size:9.5px; margin-top:3px; color:#000; line-height:1.2; font-style:italic;">${settings.tagline2}</div>
-                            <div style="font-size:8.5px; margin-top:3px; color:#000;">${settings.address}</div>
-                        </div>
-
-                        <div class="desktop-hdr-right">
-                            <div>${propFmt}</div>
-                            <div style="margin-top:8px; font-size:13px; font-weight:900;">${phoneFmt}</div>
-                        </div>
-                    </div>
-
-                    <!-- 2. Customer Details Box -->
-                    <div class="desktop-cust-box">
-                        <div style="font-size:13px; font-weight:bold;">Customer's Name:- <span style="font-weight:normal;">${bill.c_name}</span></div>
-                        <div style="font-size:13px; font-weight:bold;">Contact No.:- <span style="font-weight:normal;">${bill.c_phone || ''}</span></div>
-                        <div style="font-size:13px; font-weight:bold;">Date:- <span style="font-weight:normal;">${bill.date}</span></div>
-                    </div>
-
-                    <!-- 3. Line Items Table -->
-                    <table class="desktop-table">
-                        <thead>
-                            <tr style="border:1.5px solid #000;">
-                                <th style="width:8%;">Sr. No.</th>
-                                <th style="width:42%;">Description</th>
-                                <th style="width:33%;">Remark</th>
-                                <th style="width:17%;">Price</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            ${rowsHtml}
-                            <tr style="border:1.5px solid #000; height:32px;">
-                                <td colspan="3" style="border:1px solid #000; text-align:center; font-weight:900; font-size:13px;">TOTAL (In INR)</td>
-                                <td style="border:1px solid #000; text-align:right; font-weight:900; font-size:14px; padding-right:12px;">${formattedTotal}</td>
-                            </tr>
-                        </tbody>
-                    </table>
-
-                    <!-- 4. Footer Signature Box -->
-                    <div class="desktop-footer-box">
-                        <div style="font-size:12px;">Customer Signature</div>
-                        <div style="text-align:center;">
-                            <img src="${SIG_B64}" style="height:38px; object-fit:contain;" alt="Signature">
-                        </div>
-                        <div style="text-align:right; font-size:12px;">For ${settings.business_name}</div>
-                    </div>
-
-                </div>
-            `;
         }
 
         function closeModal() {
             document.getElementById('modal-overlay').classList.remove('active');
+            currentViewingBill = null;
         }
 
-        function shareCurrentWhatsApp() {
-            if (currentViewingBill) {
-                shareWhatsApp(currentViewingBill);
+        function deleteCurrentBill() {
+            if (!currentViewingBill) return;
+            let bNum = currentViewingBill.b_num || currentViewingBill.bill_id;
+            if (!confirm(`Are you sure you want to delete invoice ${bNum}?`)) return;
+
+            let targetId = currentViewingBill.bill_id || currentViewingBill.b_num;
+            bills = bills.filter(b => (b.bill_id || b.b_num) !== targetId);
+            localStorage.setItem('v_billings_bills', JSON.stringify(bills));
+
+            const targetUrl = (settings.sheet_url || '').trim();
+            if (targetUrl) {
+                fetch(targetUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({
+                        action: "delete",
+                        bill_id: targetId,
+                        b_num: currentViewingBill.b_num,
+                        user_email: settings.user_email || activeUserEmail || ""
+                    })
+                }).catch(e => console.log("Delete sync error:", e));
             }
+
+            closeModal();
+            renderDashboard();
+            renderReviewList();
+            showTopToast("🗑️ Invoice deleted successfully", "success", 3000);
         }
 
-        function shareWhatsApp(bill) {
-            let msg = `🧾 *INVOICE - ${settings.business_name}*\n`;
-            msg += `Invoice No: ${bill.b_num}\n`;
-            msg += `Date: ${bill.date}\n`;
-            msg += `Customer: ${bill.c_name}\n`;
-            msg += `------------------------------------\n`;
-            if (bill.items) {
-                bill.items.forEach((item, idx) => {
-                    msg += `${idx + 1}. ${item.description || item.category || 'Item'} - ₹${item.price}\n`;
+        function editCurrentBill() {
+            if (!currentViewingBill) return;
+            const billToEdit = currentViewingBill;
+            closeModal();
+
+            editingBillId = billToEdit.bill_id || billToEdit.b_num;
+
+            // Switch to Create Bill tab
+            const createNav = document.querySelectorAll('.nav-item')[1];
+            switchTab('create', createNav);
+
+            const titleEl = document.getElementById('create-screen-title');
+            if (titleEl) titleEl.innerText = `✏️ Edit Invoice: ${billToEdit.b_num}`;
+            const btnSave = document.getElementById('btn-save-invoice');
+            if (btnSave) btnSave.innerHTML = '<i class="mdi mdi-content-save-edit-outline"></i> Update & Save Invoice';
+            const btnCancel = document.getElementById('btn-cancel-edit');
+            if (btnCancel) btnCancel.style.display = 'block';
+
+            document.getElementById('bill-bnum').value = billToEdit.b_num || '';
+            document.getElementById('bill-bnum').readOnly = true;
+            document.getElementById('bill-cname').value = billToEdit.c_name || '';
+            document.getElementById('bill-cphone').value = billToEdit.c_phone || '';
+            document.getElementById('bill-date').value = billToEdit.date || '';
+
+            // Populate Line Items
+            const container = document.getElementById('line-items-container');
+            container.innerHTML = '';
+
+            const items = billToEdit.items || [];
+            if (items.length > 0) {
+                items.forEach(it => {
+                    const row = document.createElement('div');
+                    row.className = 'line-item-row';
+                    row.innerHTML = `
+                        <div class="row-grid">
+                            <input type="text" class="form-control item-cat" placeholder="Category (e.g. Hall, Bedroom)" value="${it.category || ''}">
+                            <input type="text" class="form-control item-desc" placeholder="Description (e.g. Bed, TV Unit)" value="${it.description || ''}">
+                            <button type="button" class="btn-icon" onclick="removeRow(this)"><i class="mdi mdi-close"></i></button>
+                        </div>
+                        <div class="row-grid-2">
+                            <input type="text" class="form-control item-remark" placeholder="Size / Remark (e.g. 6 X 6.5)" value="${it.remark || ''}">
+                            <input type="number" class="form-control item-price" placeholder="Price (₹)" value="${it.price !== undefined ? it.price : (it.amount || '')}" oninput="recalcTotal()">
+                        </div>
+                    `;
+                    container.appendChild(row);
+                });
+            } else {
+                addItemRow();
+            }
+
+            // Populate Subtractive Row if present
+            const subAmt = parseFloat(billToEdit.subtractive_amount) || 0;
+            if (subAmt > 0 || billToEdit.subtractive_label) {
+                toggleSubtractiveRow();
+                document.getElementById('subtractive-label').value = billToEdit.subtractive_label || 'Advance Paid';
+                document.getElementById('subtractive-amount').value = subAmt > 0 ? subAmt : '';
+            } else {
+                removeSubtractiveRow();
+            }
+
+            recalcTotal();
+        }
+
+        function generatePrintableHtml(bill) {
+            const logoHtml = settings.logo_url ? 
+                `<img src="${settings.logo_url}" style="width:68px; height:68px; object-fit:contain; border-radius:50%; border:2px solid #000;">` :
+                `<div class="logo-circle"><div class="logo-circle-inner">VE</div></div>`;
+
+            let itemsByCategory = {};
+            (bill.items || []).forEach(it => {
+                let cat = (it.category || 'General').toUpperCase();
+                if (!itemsByCategory[cat]) itemsByCategory[cat] = [];
+                itemsByCategory[cat].push(it);
+            });
+
+            let itemsRowsHtml = '';
+            let srNo = 1;
+            let subtotal = 0;
+
+            for (let cat in itemsByCategory) {
+                itemsRowsHtml += `<tr class="cat-group-row"><td colspan="4"><b>${cat}</b></td></tr>`;
+                itemsByCategory[cat].forEach(it => {
+                    let priceVal = parseFloat(it.price) || parseFloat(it.amount) || 0;
+                    subtotal += priceVal;
+                    itemsRowsHtml += `
+                        <tr>
+                            <td style="text-align:center; width:36px;">${srNo++}</td>
+                            <td><b>${it.description || ''}</b></td>
+                            <td>${it.remark || ''}</td>
+                            <td style="text-align:right; width:95px; font-weight:bold;">₹${priceVal.toFixed(2)}</td>
+                        </tr>
+                    `;
                 });
             }
-            msg += `------------------------------------\n`;
-            msg += `*GRAND TOTAL: ₹${parseFloat(bill.amount).toLocaleString('en-IN')}*\n\n`;
-            msg += `Thank you for your business!\nContact: ${settings.contacts}`;
 
-            const phone = bill.c_phone ? bill.c_phone.replace(/\D/g, '') : '';
-            const encoded = encodeURIComponent(msg);
-            
-            let url = `https://api.whatsapp.com/send?text=${encoded}`;
-            if (phone.length >= 10) {
-                const targetPhone = phone.length === 10 ? '91' + phone : phone;
-                url = `https://api.whatsapp.com/send?phone=${targetPhone}&text=${encoded}`;
+            let subAmt = parseFloat(bill.subtractive_amount) || 0;
+            let subLabel = bill.subtractive_label || 'Advance Paid';
+            let finalTotal = subAmt > 0 ? Math.max(0, subtotal - subAmt) : (bill.amount !== undefined && bill.amount !== null && !isNaN(parseFloat(bill.amount)) ? parseFloat(bill.amount) : subtotal);
+
+            if (subAmt > 0) {
+                itemsRowsHtml += `
+                    <tr style="border-top: 1.5px solid #000; font-weight: bold;">
+                        <td colspan="3" style="text-align: right; padding-right: 10px;">SUB TOTAL (In INR)</td>
+                        <td style="text-align: right;">₹${subtotal.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                    </tr>
+                    <tr style="font-weight: bold; color: #D32F2F;">
+                        <td colspan="3" style="text-align: right; padding-right: 10px;">Less: ${subLabel}</td>
+                        <td style="text-align: right;">- ₹${subAmt.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                    </tr>
+                    <tr style="border-top: 1.5px solid #000; border-bottom: 2px solid #000; font-weight: 900; font-size: 13px;">
+                        <td colspan="3" style="text-align: right; padding-right: 10px;">FINAL TOTAL (In INR)</td>
+                        <td style="text-align: right;">₹${finalTotal.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                    </tr>
+                `;
+            } else {
+                itemsRowsHtml += `
+                    <tr style="border-top: 1.5px solid #000; font-weight: bold;">
+                        <td colspan="3" style="text-align: right; padding-right: 10px;">TOTAL (In INR)</td>
+                        <td style="text-align: right;">₹${subtotal.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                    </tr>
+                `;
             }
 
-            window.open(url, '_blank');
+            return `
+                <div class="desktop-invoice-sheet">
+                    <div class="desktop-hdr-box">
+                        <div class="desktop-hdr-left">${logoHtml}</div>
+                        <div class="desktop-hdr-mid">
+                            <div class="desktop-mantra">${settings.top_mantra || '|| Shree Ganeshay Namaha ||'}</div>
+                            <div class="desktop-bname">${settings.business_name || 'Vishwakarma Enterprises'}</div>
+                            <div class="desktop-bsub">${settings.business_subtitle || 'Specialist in : Wooden Furnitures'}</div>
+                            <div class="desktop-tagline2">${settings.tagline2 || ''}</div>
+                        </div>
+                        <div class="desktop-hdr-right">
+                            <div>PROPRIETOR</div>
+                            <div style="font-size:11px; font-weight:900;">${(settings.proprietor || '').replace(/\n/g, '<br>')}</div>
+                            <div style="margin-top:4px;">📞 ${settings.contacts || ''}</div>
+                        </div>
+                    </div>
+
+                    <div class="desktop-addr-strip">
+                        ${settings.address || ''}
+                    </div>
+
+                    <div class="desktop-client-box">
+                        <div>CLIENT: <b>${bill.c_name || ''}</b> (${bill.c_phone || ''})</div>
+                        <div>INVOICE NO: <b>${bill.b_num || ''}</b> &nbsp;|&nbsp; DATE: <b>${bill.date || ''}</b></div>
+                    </div>
+
+                    <table class="desktop-table">
+                        <thead>
+                            <tr>
+                                <th style="width:36px;">Sr</th>
+                                <th>Description of Work</th>
+                                <th>Dimensions / Remark</th>
+                                <th style="width:95px;">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${itemsRowsHtml}
+                        </tbody>
+                    </table>
+
+                    <div class="desktop-footer-box">
+                        <div>
+                            <div style="font-size:12px;">${subAmt > 0 ? 'Final Total Amount:' : 'Grand Total Amount:'}</div>
+                            <div style="font-size:22px; font-weight:900; color:#000;">₹${finalTotal.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
+                        </div>
+                        <div class="desktop-sig-box">
+                            <img src="${SIG_B64}" class="desktop-sig-img" alt="Signature">
+                            <div class="desktop-sig-title">Authorized Signature</div>
+                        </div>
+                    </div>
+                </div>
+            `;
         }
 
+        // Native Print / Share Bridge
         function executePrint() {
+            if (!currentViewingBill) return;
             if (window.AndroidPrint && typeof window.AndroidPrint.printInvoice === 'function') {
-                const docTitle = currentViewingBill ? currentViewingBill.b_num : "Invoice";
-                window.AndroidPrint.printInvoice(docTitle);
+                window.AndroidPrint.printInvoice(currentViewingBill.b_num);
             } else {
                 window.print();
             }
         }
 
-        // Global Callback for Native Google Sheets Cloud Sync
-        window.onCloudSyncResult = function(success, billId, errorMsg) {
-            if (success) {
-                console.log("Successfully synced bill to Google Sheets:", billId);
-                const bill = bills.find(b => b.bill_id === billId || b.b_num === billId);
-                if (bill) {
-                    bill.synced = true;
-                    localStorage.setItem('v_billings_bills', JSON.stringify(bills));
-                }
-                renderDashboard();
-                renderReviewList();
+        function shareCurrentPdf() {
+            if (!currentViewingBill) return;
+            if (window.AndroidPrint && typeof window.AndroidPrint.shareInvoicePdf === 'function') {
+                window.AndroidPrint.shareInvoicePdf(JSON.stringify(currentViewingBill), JSON.stringify(settings));
             } else {
-                console.log("Cloud sync failed for bill:", billId, errorMsg);
+                alert(`Invoice PDF preview:\nNo: ${currentViewingBill.b_num}\nClient: ${currentViewingBill.c_name}\nAmount: ₹${currentViewingBill.amount}`);
             }
-        };
-
-        // Background & Manual Google Sheets Synchronization
-        function autoSyncBackground() {
-            if (!navigator.onLine) {
-                return;
-            }
-
-            const unsynced = bills.filter(b => !b.synced);
-            if (unsynced.length === 0) return;
-
-            unsynced.forEach(bill => {
-                if (settings.sheet_id) {
-                    bill.sheet_id = settings.sheet_id;
-                }
-                if (window.AndroidPrint && typeof window.AndroidPrint.syncToCloud === 'function') {
-                    window.AndroidPrint.syncToCloud(JSON.stringify(bill), 'onCloudSyncResult');
-                } else if (settings.sheet_url && settings.sheet_url.trim() !== '') {
-                    fetch(settings.sheet_url, {
-                        method: 'POST',
-                        mode: 'no-cors',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(bill)
-                    }).then(() => {
-                        bill.synced = true;
-                        localStorage.setItem('v_billings_bills', JSON.stringify(bills));
-                        renderDashboard();
-                    }).catch(e => console.log("Web App sync error:", e));
-                }
-            });
         }
 
-        function manualSync(forceAll = false) {
-            if (!navigator.onLine) {
-                alert("Internet Connection Unavailable. Invoices remain safely saved offline.");
+        // Cloud Synchronization Engine
+        async function manualSync(showNotification = true) {
+            if (showNotification) showTopToast("⏳ Synchronizing invoices with Google Sheets...", "success", 3000);
+
+            const targetUrl = (settings.sheet_url || '').trim();
+            const userEmail = (settings.user_email || activeUserEmail || 'info@vishwakarmaenterprises.com').trim();
+            const busName = (settings.business_name || 'Vishwakarma Enterprises').trim();
+
+            if (!targetUrl) {
+                if (showNotification) showTopToast("ℹ️ Enter Web App URL in Settings to enable Google Sheets Cloud Backup.", "success", 4000);
                 return;
             }
 
-            let syncList = forceAll ? bills : bills.filter(b => !b.synced);
+            let pushedCount = 0;
+            let pulledCount = 0;
 
-            if (syncList.length === 0) {
-                alert("✅ All invoices are already synchronized with Google Sheets!");
-                return;
-            }
+            let unsynced = bills.filter(b => !b.synced);
+            for (let bill of unsynced) {
+                const payload = {
+                    action: "push",
+                    user_email: userEmail,
+                    business_name: busName,
+                    bill_id: bill.bill_id || bill.b_num,
+                    b_num: bill.b_num,
+                    c_name: bill.c_name,
+                    c_phone: bill.c_phone,
+                    amount: bill.amount,
+                    notes: bill.notes || "",
+                    date: bill.date,
+                    items: bill.items || [],
+                    sheet_id: settings.sheet_id || ""
+                };
 
-            let syncedCount = 0;
-            let totalToSync = syncList.length;
-
-            syncList.forEach(bill => {
-                if (settings.sheet_id) {
-                    bill.sheet_id = settings.sheet_id;
-                }
-                if (window.AndroidPrint && typeof window.AndroidPrint.syncToCloud === 'function') {
-                    window.AndroidPrint.syncToCloud(JSON.stringify(bill), 'onCloudSyncResult');
-                    syncedCount++;
-                } else if (settings.sheet_url && settings.sheet_url.trim() !== '') {
-                    fetch(settings.sheet_url, {
+                try {
+                    let res = await fetch(targetUrl, {
                         method: 'POST',
-                        mode: 'no-cors',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(bill)
-                    }).then(() => {
-                        bill.synced = true;
-                        syncedCount++;
-                        localStorage.setItem('v_billings_bills', JSON.stringify(bills));
-                        renderDashboard();
+                        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                        body: JSON.stringify(payload)
                     });
+                    let resJson = await res.json();
+                    if (resJson && (resJson.status === 'success' || resJson.success)) {
+                        bill.synced = true;
+                        pushedCount++;
+                    }
+                } catch(e) {
+                    console.log("Error pushing bill:", bill.b_num, e);
                 }
-            });
+            }
 
-            setTimeout(() => {
-                alert(`✅ Synchronization initiated for ${totalToSync} invoice(s)! Uploading to Google Sheets 'V-Billings-DB'...`);
-            }, 500);
+            localStorage.setItem('v_billings_bills', JSON.stringify(bills));
+
+            // Pull missing invoices for user email
+            try {
+                let fetchPayload = { action: "fetch", user_email: userEmail };
+                let fetchRes = await fetch(targetUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify(fetchPayload)
+                });
+                let fetchJson = await fetchRes.json();
+
+                if (fetchJson && fetchJson.bills && Array.isArray(fetchJson.bills)) {
+                    let localIds = new Set(bills.map(b => b.bill_id || b.b_num));
+                    let localNums = new Set(bills.map(b => b.b_num || b.bill_id));
+
+                    fetchJson.bills.forEach(sb => {
+                        let sbId = sb['Bill ID'] || sb['Bill Number'];
+                        let sbNum = sb['Bill Number'] || sb['Bill ID'];
+                        
+                        if (sbId && !localIds.has(sbId) && sbNum && !localNums.has(sbNum)) {
+                            let itemsArr = [];
+                            try {
+                                itemsArr = typeof sb['Items JSON'] === 'string' ? JSON.parse(sb['Items JSON']) : (sb['Items JSON'] || []);
+                            } catch(err) { itemsArr = []; }
+
+                            bills.unshift({
+                                bill_id: sbId,
+                                b_num: sbNum,
+                                c_name: sb['Client Name'] || 'Customer',
+                                c_phone: sb['Client Email'] || '',
+                                amount: parseFloat(sb['Amount'] || 0),
+                                notes: sb['Description'] || '',
+                                date: sb['Created Date'] ? String(sb['Created Date']).substring(0, 10) : '',
+                                synced: true,
+                                user_email: userEmail,
+                                items: itemsArr
+                            });
+                            pulledCount++;
+                        }
+                    });
+
+                    if (pulledCount > 0) {
+                        localStorage.setItem('v_billings_bills', JSON.stringify(bills));
+                    }
+                }
+            } catch(fetchErr) {
+                console.log("Pull error from sheet:", fetchErr);
+            }
+
+            renderDashboard();
+            renderReviewList();
+
+            if (showNotification) {
+                let msg = `✅ Sync Complete!\nUploaded: ${pushedCount} • Fetched: ${pulledCount}`;
+                showTopToast(msg, "success", 3500);
+            }
         }
+
+        function autoSyncBackground() {
+            if (navigator.onLine && settings.sheet_url) {
+                manualSync(false);
+            }
+        }
+
+        // Top Toast Banner
+        let toastTimeout = null;
+        function showTopToast(message, type = 'success', durationMs = 3500) {
+            let toastEl = document.getElementById('top-toast-banner');
+            if (!toastEl) {
+                toastEl = document.createElement('div');
+                toastEl.id = 'top-toast-banner';
+                toastEl.className = 'top-toast-banner';
+                document.body.appendChild(toastEl);
+            }
+            toastEl.innerText = message;
+            toastEl.classList.add('show');
+            if (toastTimeout) clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toastEl.classList.remove('show');
+            }, durationMs);
+        }
+
+        // App Initialization
+        document.addEventListener('DOMContentLoaded', () => {
+            resetBillNumber();
+            
+            if (activeUserEmail && users[activeUserEmail]) {
+                applyUserToSettings(users[activeUserEmail]);
+                enterMainApp('overview');
+                manualSync(false);
+            } else {
+                showAuthScreen('splash');
+            }
+
+            // Interval Sync
+            setInterval(autoSyncBackground, 15000);
+            window.addEventListener('online', autoSyncBackground);
+        });
     </script>
 </body>
 </html>

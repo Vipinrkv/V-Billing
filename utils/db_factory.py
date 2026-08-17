@@ -7,11 +7,18 @@ _local_db_instance = None
 _google_db_instance = None
 
 def is_google_configured():
-    """Check if Google Sheets API credentials are configured"""
+    """Check if Google Sheets API credentials or Apps Script Web App URL are configured"""
     if os.getenv("GOOGLE_CREDENTIALS_JSON"):
         return True
     if os.path.exists('credentials.json'):
         return True
+    try:
+        local_db = get_db()
+        cfg = local_db.get_settings()
+        if cfg.get("sheet_url") and cfg.get("sheet_url").strip():
+            return True
+    except Exception:
+        pass
     return False
 
 def get_db():

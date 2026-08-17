@@ -147,6 +147,16 @@ def show_invoice_details_dialog(parent_screen, bill, on_pdf_export=None):
     rebuild_items_preview()
     content_box.add_widget(items_box)
 
+    # Subtractive Row Card
+    sub_amt = float(bill.get('subtractive_amount', 0) or 0)
+    sub_lbl = bill.get('subtractive_label', 'Advance Paid') or 'Advance Paid'
+
+    if sub_amt > 0:
+        sub_card = MDCard(orientation='horizontal', padding=dp(6), size_hint_y=None, height=dp(30), md_bg_color=(0.3, 0.1, 0.1, 0.7), radius=[dp(6)])
+        sub_card.add_widget(MDLabel(text=f"Less: {sub_lbl}", font_style="Caption", bold=True, theme_text_color="Custom", text_color=(1, 0.5, 0.5, 1)))
+        sub_card.add_widget(MDLabel(text=f"- ₹{sub_amt:,.2f}", font_style="Caption", bold=True, halign="right", theme_text_color="Custom", text_color=(1, 0.5, 0.5, 1)))
+        content_box.add_widget(sub_card)
+
     # Grand Total Banner
     total_card = MDCard(
         orientation='horizontal',
@@ -156,7 +166,7 @@ def show_invoice_details_dialog(parent_screen, bill, on_pdf_export=None):
         md_bg_color=(0.08, 0.20, 0.40, 1),
         radius=[dp(8)]
     )
-    total_card.add_widget(MDLabel(text="Total Invoice Amount:", font_style="Subtitle1", bold=True, theme_text_color="Custom", text_color=THEME_TEXT_MAIN))
+    total_card.add_widget(MDLabel(text="Final Invoice Amount:" if sub_amt > 0 else "Total Invoice Amount:", font_style="Subtitle1", bold=True, theme_text_color="Custom", text_color=THEME_TEXT_MAIN))
     total_card.add_widget(MDLabel(text=f"₹{amt_val:,.2f}", font_style="H6", bold=True, halign="right", theme_text_color="Custom", text_color=COLOR_AZURE_BLUE))
     content_box.add_widget(total_card)
 
@@ -173,8 +183,17 @@ def show_invoice_details_dialog(parent_screen, bill, on_pdf_export=None):
         if on_pdf_export:
             on_pdf_export(bill, col_config)
 
+    def do_edit_bill(inst):
+        if hasattr(parent_screen, 'dialog') and parent_screen.dialog:
+            parent_screen.dialog.dismiss()
+        from kivymd.app import MDApp
+        app = MDApp.get_running_app()
+        if app and hasattr(app, 'create_screen'):
+            app.create_screen.load_bill_for_editing(bill)
+
     buttons = [
-        MDRaisedButton(text="📄 Generate & Export PDF", md_bg_color=COLOR_ROYAL_BLUE, on_release=do_export_pdf),
+        MDRaisedButton(text="✏️ Edit", md_bg_color=(0.9, 0.5, 0.1, 1), on_release=do_edit_bill),
+        MDRaisedButton(text="📄 Export PDF", md_bg_color=COLOR_ROYAL_BLUE, on_release=do_export_pdf),
         MDRectangleFlatButton(text="Close", theme_text_color="Custom", text_color=THEME_TEXT_MAIN, line_color=COLOR_SKY_BLUE, on_release=close_dlg)
     ]
 

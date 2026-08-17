@@ -103,7 +103,7 @@ class SettingsScreen(MDScreen):
             padding=dp(14),
             spacing=dp(14),
             size_hint_y=None,
-            height=dp(720),
+            height=dp(860),
             md_bg_color=THEME_CARD_BG,
             radius=[dp(10)]
         )
@@ -138,6 +138,11 @@ class SettingsScreen(MDScreen):
         self.tagline1_field = MDTextField(text=cfg.get("tagline1", ""), hint_text="Tagline 1", icon_left="format-quote-open", **TEXT_FIELD_KWARGS)
         self.tagline2_field = MDTextField(text=cfg.get("tagline2", ""), hint_text="Tagline 2", icon_left="format-quote-close", **TEXT_FIELD_KWARGS)
         self.address_field = MDTextField(text=cfg.get("address", ""), hint_text="Business Address", icon_left="map-marker-outline", **TEXT_FIELD_KWARGS)
+        
+        # Google Sheet Sync Settings
+        self.user_email_field = MDTextField(text=cfg.get("user_email", "info@vishwakarmaenterprises.com"), hint_text="User Account Email (For Syncing Data)", icon_left="email-outline", **TEXT_FIELD_KWARGS)
+        self.sheet_url_field = MDTextField(text=cfg.get("sheet_url", ""), hint_text="Google Apps Script Web App URL", icon_left="link-variant", **TEXT_FIELD_KWARGS)
+        self.sheet_id_field = MDTextField(text=cfg.get("sheet_id", ""), hint_text="Google Sheet ID (Optional)", icon_left="file-spreadsheet", **TEXT_FIELD_KWARGS)
 
         settings_card.add_widget(self.bname_field)
         settings_card.add_widget(self.bsub_field)
@@ -148,9 +153,12 @@ class SettingsScreen(MDScreen):
         settings_card.add_widget(self.tagline1_field)
         settings_card.add_widget(self.tagline2_field)
         settings_card.add_widget(self.address_field)
+        settings_card.add_widget(self.user_email_field)
+        settings_card.add_widget(self.sheet_url_field)
+        settings_card.add_widget(self.sheet_id_field)
 
         save_cfg_btn = MDRaisedButton(
-            text="💾 Save Branding & Header Details",
+            text="💾 Save Branding & Cloud Settings",
             size_hint_y=None,
             height=dp(48),
             md_bg_color=THEME_BTN_BG,
@@ -187,10 +195,13 @@ class SettingsScreen(MDScreen):
             "contacts": self.contacts_field.text.strip(),
             "tagline1": self.tagline1_field.text.strip(),
             "tagline2": self.tagline2_field.text.strip(),
-            "address": self.address_field.text.strip()
+            "address": self.address_field.text.strip(),
+            "user_email": self.user_email_field.text.strip() or "info@vishwakarmaenterprises.com",
+            "sheet_url": self.sheet_url_field.text.strip(),
+            "sheet_id": self.sheet_id_field.text.strip()
         }
         self.db.save_settings(new_settings)
-        self.show_dialog("Settings Saved", "Business branding and bill header details updated successfully!")
+        self.show_dialog("Settings Saved", "Business branding and cloud sync details updated successfully!")
 
     def manual_sync(self, instance):
         def on_complete(res):
