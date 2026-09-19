@@ -240,11 +240,35 @@ def generate_pdf_bill(bill, business_name=None, user_email=None, column_config=N
         except Exception as e:
             print("Error parsing bill items JSON:", e)
 
-    # Subtractive Row Calculation & Total Rows Formatting
-    subtractive_amount = float(bill.get('subtractive_amount', 0) or bill.get('Subtractive Amount', 0) or 0)
-    subtractive_label = str(bill.get('subtractive_label', '') or bill.get('Subtractive Label', '') or 'Advance Paid').strip()
-    if not subtractive_label:
-        subtractive_label = "Advance Paid"
+    # Subtractive Rows (Advances / Deductions) Extraction
+    subtractive_rows = []
+    raw_sub_rows = bill.get('subtractive_rows') or bill.get('Subtractive Rows') or bill.get('Subtractive Rows JSON') or bill.get('subtractive_json')
+    if raw_sub_rows:
+        try:
+            if isinstance(raw_sub_rows, str):
+                parsed_rows = json.loads(raw_sub_rows)
+            else:
+                parsed_rows = raw_sub_rows
+            if isinstance(parsed_rows, list):
+                for r in parsed_rows:
+                    if isinstance(r, dict):
+                        amt = float(r.get('amount', 0) or 0)
+                        lbl = str(r.get('label', 'Advance Paid') or 'Advance Paid').strip()
+                        if amt > 0:
+                            subtractive_rows.append({'label': lbl, 'amount': amt})
+        except Exception as err:
+            print("Error parsing subtractive rows in bill:", err)
+
+    # Fallback to single legacy subtractive row if no multiple rows found
+    if not subtractive_rows:
+        legacy_amt = float(bill.get('subtractive_amount', 0) or bill.get('Subtractive Amount', 0) or 0)
+        if legacy_amt > 0:
+            legacy_lbl = str(bill.get('subtractive_label', '') or bill.get('Subtractive Label', '') or 'Advance Paid').strip()
+            if not legacy_lbl:
+                legacy_lbl = "Advance Paid"
+            subtractive_rows.append({'label': legacy_lbl, 'amount': legacy_amt})
+
+    total_subtractive = sum(r['amount'] for r in subtractive_rows)
 
     style_total_label = ParagraphStyle('TotLbl', fontName=font_bold, fontSize=10, alignment=1)
     style_total_val = ParagraphStyle('TotVal', fontName=font_bold, fontSize=10, alignment=2)
@@ -255,22 +279,23 @@ def generate_pdf_bill(bill, business_name=None, user_email=None, column_config=N
 
     total_row_indices = []
 
-    if subtractive_amount > 0:
+    if subtractive_rows:
         # 1. Subtotal Row
         idx1 = len(table_rows)
         table_rows.append(['', Paragraph('<b>SUB TOTAL (In INR)</b>', style_total_label), '', Paragraph(f'<b>{total_amount:,.2f}</b>', style_total_val)])
         total_row_indices.append(idx1)
 
-        # 2. Subtractive Deduction Row
-        idx2 = len(table_rows)
-        table_rows.append(['', Paragraph(f'<b>Less: {subtractive_label}</b>', style_deduct_label), '', Paragraph(f'<b>- {subtractive_amount:,.2f}</b>', style_deduct_val)])
-        total_row_indices.append(idx2)
+        # 2. Subtractive Deduction Rows
+        for r in subtractive_rows:
+            idx = len(table_rows)
+            table_rows.append(['', Paragraph(f'<b>Less: {r["label"]}</b>', style_deduct_label), '', Paragraph(f'<b>- {r["amount"]:,.2f}</b>', style_deduct_val)])
+            total_row_indices.append(idx)
 
         # 3. Final Total Row
-        final_amt = max(0.0, total_amount - subtractive_amount)
-        idx3 = len(table_rows)
+        final_amt = max(0.0, total_amount - total_subtractive)
+        idx_fin = len(table_rows)
         table_rows.append(['', Paragraph('<b>FINAL TOTAL (In INR)</b>', style_final_label), '', Paragraph(f'<b>{final_amt:,.2f}</b>', style_final_val)])
-        total_row_indices.append(idx3)
+        total_row_indices.append(idx_fin)
     else:
         total_str = f"{total_amount:,.2f}" if total_amount > 0 else f"{float(bill.get('Amount', 0)):,.2f}"
         idx1 = len(table_rows)

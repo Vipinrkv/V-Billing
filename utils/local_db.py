@@ -160,8 +160,30 @@ class LocalDB:
     
     def add_bill(self, bill_id, user_email, bill_number, client_name, client_email, 
                  amount, description, due_date, items_json, synced=False,
-                 subtractive_label="", subtractive_amount=0.0):
+                 subtractive_label="", subtractive_amount=0.0, subtractive_rows=None):
         """Add bill locally (offline-first)"""
+        rows = []
+        if subtractive_rows is not None:
+            if isinstance(subtractive_rows, str):
+                try:
+                    rows = json.loads(subtractive_rows)
+                except Exception:
+                    rows = []
+            elif isinstance(subtractive_rows, list):
+                rows = subtractive_rows
+
+        if rows:
+            sub_amt = sum(float(r.get('amount', 0) or 0) for r in rows)
+            labels = [str(r.get('label', '')).strip() for r in rows if r.get('label')]
+            sub_lbl = ", ".join(labels) if labels else "Advance Paid"
+        else:
+            sub_amt = float(subtractive_amount or 0.0)
+            sub_lbl = str(subtractive_label or "")
+            if sub_amt > 0 and not sub_lbl:
+                sub_lbl = "Advance Paid"
+            if sub_amt > 0:
+                rows = [{"label": sub_lbl, "amount": sub_amt}]
+
         bill = {
             "Bill ID": str(bill_id),
             "User Email": str(user_email),
@@ -170,8 +192,9 @@ class LocalDB:
             "Client Contact/Email": str(client_email),
             "Client Email": str(client_email),
             "Amount": str(amount),
-            "subtractive_label": str(subtractive_label),
-            "subtractive_amount": float(subtractive_amount or 0.0),
+            "subtractive_rows": rows,
+            "subtractive_label": str(sub_lbl),
+            "subtractive_amount": float(sub_amt),
             "Description": str(description),
             "Created Date": datetime.now().isoformat(),
             "Due Date": str(due_date),
@@ -186,7 +209,7 @@ class LocalDB:
 
     def update_bill(self, bill_id, bill_number=None, client_name=None, client_email=None,
                     amount=None, description=None, due_date=None, items_json=None,
-                    subtractive_label=None, subtractive_amount=None):
+                    subtractive_label=None, subtractive_amount=None, subtractive_rows=None):
         """Update existing bill locally by Bill ID or Bill Number"""
         self.data = self.load_data()
         updated = False
@@ -202,8 +225,26 @@ class LocalDB:
                 if description is not None: b['Description'] = str(description)
                 if due_date is not None: b['Due Date'] = str(due_date)
                 if items_json is not None: b['Items JSON'] = str(items_json)
-                if subtractive_label is not None: b['subtractive_label'] = str(subtractive_label)
-                if subtractive_amount is not None: b['subtractive_amount'] = float(subtractive_amount)
+                if subtractive_rows is not None:
+                    rows = []
+                    if isinstance(subtractive_rows, str):
+                        try:
+                            rows = json.loads(subtractive_rows)
+                        except Exception:
+                            rows = []
+                    elif isinstance(subtractive_rows, list):
+                        rows = subtractive_rows
+                    b['subtractive_rows'] = rows
+                    b['subtractive_amount'] = sum(float(r.get('amount', 0) or 0) for r in rows)
+                    labels = [str(r.get('label', '')).strip() for r in rows if r.get('label')]
+                    b['subtractive_label'] = ", ".join(labels) if labels else ("Advance Paid" if b['subtractive_amount'] > 0 else "")
+                else:
+                    if subtractive_label is not None: b['subtractive_label'] = str(subtractive_label)
+                    if subtractive_amount is not None: b['subtractive_amount'] = float(subtractive_amount)
+                    if subtractive_amount is not None or subtractive_label is not None:
+                        amt = float(b.get('subtractive_amount', 0) or 0)
+                        lbl = b.get('subtractive_label', 'Advance Paid') or 'Advance Paid'
+                        b['subtractive_rows'] = [{"label": lbl, "amount": amt}] if amt > 0 else []
                 b['synced'] = False
                 b['updated_date'] = datetime.now().isoformat()
                 updated = True

@@ -147,15 +147,34 @@ def show_invoice_details_dialog(parent_screen, bill, on_pdf_export=None):
     rebuild_items_preview()
     content_box.add_widget(items_box)
 
-    # Subtractive Row Card
-    sub_amt = float(bill.get('subtractive_amount', 0) or 0)
-    sub_lbl = bill.get('subtractive_label', 'Advance Paid') or 'Advance Paid'
+    # Subtractive Rows Cards
+    sub_rows = []
+    raw_sub = bill.get('subtractive_rows') or bill.get('Subtractive Rows')
+    if raw_sub:
+        if isinstance(raw_sub, str):
+            try:
+                sub_rows = json.loads(raw_sub)
+            except Exception:
+                sub_rows = []
+        elif isinstance(raw_sub, list):
+            sub_rows = raw_sub
 
-    if sub_amt > 0:
-        sub_card = MDCard(orientation='horizontal', padding=dp(6), size_hint_y=None, height=dp(30), md_bg_color=(0.3, 0.1, 0.1, 0.7), radius=[dp(6)])
-        sub_card.add_widget(MDLabel(text=f"Less: {sub_lbl}", font_style="Caption", bold=True, theme_text_color="Custom", text_color=(1, 0.5, 0.5, 1)))
-        sub_card.add_widget(MDLabel(text=f"- ₹{sub_amt:,.2f}", font_style="Caption", bold=True, halign="right", theme_text_color="Custom", text_color=(1, 0.5, 0.5, 1)))
-        content_box.add_widget(sub_card)
+    if not sub_rows:
+        legacy_amt = float(bill.get('subtractive_amount', 0) or 0)
+        if legacy_amt > 0:
+            legacy_lbl = bill.get('subtractive_label', 'Advance Paid') or 'Advance Paid'
+            sub_rows = [{"label": legacy_lbl, "amount": legacy_amt}]
+
+    for sr in sub_rows:
+        sr_amt = float(sr.get('amount', 0) or 0)
+        sr_lbl = sr.get('label', 'Advance Paid') or 'Advance Paid'
+        if sr_amt > 0:
+            sub_card = MDCard(orientation='horizontal', padding=dp(6), size_hint_y=None, height=dp(30), md_bg_color=(0.3, 0.1, 0.1, 0.7), radius=[dp(6)])
+            sub_card.add_widget(MDLabel(text=f"Less: {sr_lbl}", font_style="Caption", bold=True, theme_text_color="Custom", text_color=(1, 0.5, 0.5, 1)))
+            sub_card.add_widget(MDLabel(text=f"- ₹{sr_amt:,.2f}", font_style="Caption", bold=True, halign="right", theme_text_color="Custom", text_color=(1, 0.5, 0.5, 1)))
+            content_box.add_widget(sub_card)
+
+    has_deductions = any(float(sr.get('amount', 0) or 0) > 0 for sr in sub_rows)
 
     # Grand Total Banner
     total_card = MDCard(
@@ -166,7 +185,7 @@ def show_invoice_details_dialog(parent_screen, bill, on_pdf_export=None):
         md_bg_color=(0.08, 0.20, 0.40, 1),
         radius=[dp(8)]
     )
-    total_card.add_widget(MDLabel(text="Final Invoice Amount:" if sub_amt > 0 else "Total Invoice Amount:", font_style="Subtitle1", bold=True, theme_text_color="Custom", text_color=THEME_TEXT_MAIN))
+    total_card.add_widget(MDLabel(text="Final Invoice Amount:" if has_deductions else "Total Invoice Amount:", font_style="Subtitle1", bold=True, theme_text_color="Custom", text_color=THEME_TEXT_MAIN))
     total_card.add_widget(MDLabel(text=f"₹{amt_val:,.2f}", font_style="H6", bold=True, halign="right", theme_text_color="Custom", text_color=COLOR_AZURE_BLUE))
     content_box.add_widget(total_card)
 

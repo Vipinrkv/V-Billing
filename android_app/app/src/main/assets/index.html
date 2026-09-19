@@ -903,19 +903,12 @@
 
                 <button class="btn btn-outline btn-block" onclick="addItemRow()" style="margin-bottom: 10px;"><i class="mdi mdi-plus"></i> Add Item Row</button>
 
-                <!-- Optional Subtractive Row Section -->
-                <button class="btn btn-outline btn-block" id="btn-toggle-subtractive" onclick="toggleSubtractiveRow()" style="margin-bottom: 14px; border-style: dashed; color: var(--color-azure-blue);"><i class="mdi mdi-minus-circle-outline"></i> + Add Advance / Deduction (Subtractive Row)</button>
-                
-                <div id="subtractive-row-container" style="display: none; background: rgba(255,255,255,0.05); padding: 12px; border-radius: 8px; margin-bottom: 14px; border: 1px dashed var(--color-azure-blue);">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                        <span style="font-size: 12px; font-weight: 700; color: var(--color-azure-blue);"><i class="mdi mdi-minus-circle"></i> Subtractive Row (Advance / Discount)</span>
-                        <button type="button" class="btn-icon" onclick="removeSubtractiveRow()"><i class="mdi mdi-close"></i></button>
-                    </div>
-                    <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 8px;">
-                        <input type="text" id="subtractive-label" class="form-control" placeholder="Deduction Label (e.g. Advance Paid / Discount)" value="Advance Paid" oninput="recalcTotal()">
-                        <input type="number" id="subtractive-amount" class="form-control" placeholder="Amount (₹)" oninput="recalcTotal()">
-                    </div>
+                <!-- Subtractive Rows (Advance / Deduction) Section -->
+                <div id="subtractive-rows-container">
+                    <!-- Dynamic Subtractive Rows injected here -->
                 </div>
+                
+                <button class="btn btn-outline btn-block" id="btn-toggle-subtractive" onclick="addSubtractiveRow()" style="margin-bottom: 14px; border-style: dashed; color: var(--color-azure-blue);"><i class="mdi mdi-minus-circle-outline"></i> + Add Advance / Deduction (Subtractive Row)</button>
 
                 <!-- Invoice Totals Box -->
                 <div style="background-color: var(--color-dark-navy); padding: 12px; border-radius: 8px; margin-bottom: 14px;">
@@ -923,10 +916,8 @@
                         <span style="font-weight: 500; font-size: 13px; color: var(--color-pastel-ice);">Items Subtotal:</span>
                         <span style="font-weight: 700; font-size: 14px; color: var(--color-ice-white);" id="lbl-bill-subtotal">₹0.00</span>
                     </div>
-                    <div style="display: none; justify-content: space-between; align-items: center; margin-bottom: 6px;" id="box-deduction-row">
-                        <span style="font-weight: 500; font-size: 13px; color: #FF8A80;" id="lbl-deduction-title">Less: Advance Paid:</span>
-                        <span style="font-weight: 700; font-size: 14px; color: #FF8A80;" id="lbl-deduction-amt">- ₹0.00</span>
-                    </div>
+                    <!-- Dynamic deductions list -->
+                    <div id="box-deductions-list"></div>
                     <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 6px;">
                         <span style="font-weight: 700; font-size: 14px;" id="lbl-final-total-title">Total Invoice Amount:</span>
                         <span style="font-weight: 900; font-size: 18px; color: var(--color-azure-blue);" id="lbl-bill-total">₹0.00</span>
@@ -1598,7 +1589,7 @@
             document.getElementById('bill-cname').value = '';
             document.getElementById('bill-cphone').value = '';
             document.getElementById('line-items-container').innerHTML = '';
-            removeSubtractiveRow();
+            clearSubtractiveRows();
             addItemRow();
         }
 
@@ -1635,22 +1626,69 @@
             }
         }
 
-        function toggleSubtractiveRow() {
-            const box = document.getElementById('subtractive-row-container');
-            if (box) box.style.display = 'block';
-            const btnToggle = document.getElementById('btn-toggle-subtractive');
-            if (btnToggle) btnToggle.style.display = 'none';
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function addSubtractiveRow(label = 'Advance Paid', amount = '') {
+            const container = document.getElementById('subtractive-rows-container');
+            if (!container) return;
+            const row = document.createElement('div');
+            row.className = 'subtractive-item-row';
+            row.style.cssText = 'background: rgba(255,255,255,0.05); padding: 10px 12px; border-radius: 8px; margin-bottom: 10px; border: 1px dashed var(--color-azure-blue);';
+            row.innerHTML = `
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                    <span style="font-size: 12px; font-weight: 700; color: var(--color-azure-blue);"><i class="mdi mdi-minus-circle"></i> Subtractive Row (Advance / Discount)</span>
+                    <button type="button" class="btn-icon" onclick="removeSubtractiveRow(this)" title="Remove deduction"><i class="mdi mdi-close"></i></button>
+                </div>
+                <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 8px;">
+                    <input type="text" class="form-control sub-row-label" placeholder="Deduction Label (e.g. Advance Paid / Discount)" value="${escapeHtml(label)}" oninput="recalcTotal()">
+                    <input type="number" class="form-control sub-row-amount" placeholder="Amount (₹)" value="${amount !== '' ? amount : ''}" oninput="recalcTotal()">
+                </div>
+            `;
+            container.appendChild(row);
             recalcTotal();
         }
 
-        function removeSubtractiveRow() {
-            const box = document.getElementById('subtractive-row-container');
-            if (box) box.style.display = 'none';
-            const inputAmt = document.getElementById('subtractive-amount');
-            if (inputAmt) inputAmt.value = '';
-            const btnToggle = document.getElementById('btn-toggle-subtractive');
-            if (btnToggle) btnToggle.style.display = 'block';
+        function removeSubtractiveRow(btn) {
+            if (btn && btn.closest) {
+                const row = btn.closest('.subtractive-item-row');
+                if (row) row.remove();
+            } else {
+                clearSubtractiveRows();
+            }
             recalcTotal();
+        }
+
+        function clearSubtractiveRows() {
+            const container = document.getElementById('subtractive-rows-container');
+            if (container) container.innerHTML = '';
+            recalcTotal();
+        }
+
+        function toggleSubtractiveRow() {
+            addSubtractiveRow();
+        }
+
+        function getSubtractiveRowsData() {
+            const rows = document.querySelectorAll('.subtractive-item-row');
+            const data = [];
+            rows.forEach(r => {
+                const lblInput = r.querySelector('.sub-row-label');
+                const amtInput = r.querySelector('.sub-row-amount');
+                const label = (lblInput && lblInput.value.trim()) ? lblInput.value.trim() : 'Advance Paid';
+                const amount = (amtInput && parseFloat(amtInput.value)) ? parseFloat(amtInput.value) : 0;
+                if (amount > 0 || (lblInput && lblInput.value.trim())) {
+                    data.push({ label, amount });
+                }
+            });
+            return data;
         }
 
         function recalcTotal() {
@@ -1659,27 +1697,35 @@
                 subtotal += parseFloat(input.value) || 0;
             });
 
-            const subBox = document.getElementById('subtractive-row-container');
-            const isSubtractiveVisible = subBox && subBox.style.display !== 'none';
-            const subAmtInput = document.getElementById('subtractive-amount');
-            const subAmt = (isSubtractiveVisible && subAmtInput) ? (parseFloat(subAmtInput.value) || 0) : 0;
-            const subLabelInput = document.getElementById('subtractive-label');
-            const subLabel = (subLabelInput && subLabelInput.value.trim()) ? subLabelInput.value.trim() : 'Advance Paid';
+            const subRows = getSubtractiveRowsData();
+            let totalDeductions = 0;
+            let deductionsHtml = '';
 
-            const finalTotal = Math.max(0, subtotal - subAmt);
+            subRows.forEach(sr => {
+                if (sr.amount > 0) {
+                    totalDeductions += sr.amount;
+                    deductionsHtml += `
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                            <span style="font-weight: 500; font-size: 13px; color: #FF8A80;">Less: ${escapeHtml(sr.label)}:</span>
+                            <span style="font-weight: 700; font-size: 14px; color: #FF8A80;">- ₹${sr.amount.toFixed(2)}</span>
+                        </div>
+                    `;
+                }
+            });
+
+            const finalTotal = Math.max(0, subtotal - totalDeductions);
 
             const lblSubtotal = document.getElementById('lbl-bill-subtotal');
             if (lblSubtotal) lblSubtotal.innerText = `₹${subtotal.toFixed(2)}`;
 
-            const boxDeduction = document.getElementById('box-deduction-row');
-            if (boxDeduction) {
-                if (isSubtractiveVisible && subAmt > 0) {
-                    boxDeduction.style.display = 'flex';
-                    document.getElementById('lbl-deduction-title').innerText = `Less: ${subLabel}:`;
-                    document.getElementById('lbl-deduction-amt').innerText = `- ₹${subAmt.toFixed(2)}`;
-                } else {
-                    boxDeduction.style.display = 'none';
-                }
+            const boxDeductions = document.getElementById('box-deductions-list');
+            if (boxDeductions) {
+                boxDeductions.innerHTML = deductionsHtml;
+            }
+
+            const lblTotalTitle = document.getElementById('lbl-final-total-title');
+            if (lblTotalTitle) {
+                lblTotalTitle.innerText = totalDeductions > 0 ? "Final Total (In INR):" : "Total Invoice Amount:";
             }
 
             const lblTotal = document.getElementById('lbl-bill-total');
@@ -1718,11 +1764,17 @@
                 return;
             }
 
-            const subBox = document.getElementById('subtractive-row-container');
-            const hasSubtractive = subBox && subBox.style.display !== 'none';
-            const subtractiveLabel = hasSubtractive ? (document.getElementById('subtractive-label').value.trim() || 'Advance Paid') : '';
-            const subtractiveAmount = hasSubtractive ? (parseFloat(document.getElementById('subtractive-amount').value) || 0) : 0;
-            const finalTotal = Math.max(0, subtotalAmt - subtractiveAmount);
+            const subRows = getSubtractiveRowsData();
+            let totalSubtractive = 0;
+            let subLabels = [];
+            subRows.forEach(sr => {
+                if (sr.amount > 0) {
+                    totalSubtractive += sr.amount;
+                    subLabels.push(sr.label);
+                }
+            });
+            const subtractiveLabel = subLabels.length > 0 ? subLabels.join(", ") : (subRows.length > 0 ? subRows[0].label : '');
+            const finalTotal = Math.max(0, subtotalAmt - totalSubtractive);
 
             if (editingBillId) {
                 let targetIndex = bills.findIndex(b => (b.bill_id === editingBillId || b.b_num === editingBillId));
@@ -1733,8 +1785,9 @@
                         c_name: cName,
                         c_phone: cPhone,
                         subtotal_amount: subtotalAmt,
+                        subtractive_rows: subRows,
                         subtractive_label: subtractiveLabel,
-                        subtractive_amount: subtractiveAmount,
+                        subtractive_amount: totalSubtractive,
                         amount: finalTotal,
                         date: dateStr,
                         synced: false,
@@ -1751,8 +1804,9 @@
                     c_name: cName,
                     c_phone: cPhone,
                     subtotal_amount: subtotalAmt,
+                    subtractive_rows: subRows,
                     subtractive_label: subtractiveLabel,
-                    subtractive_amount: subtractiveAmount,
+                    subtractive_amount: totalSubtractive,
                     amount: finalTotal,
                     notes: "",
                     date: dateStr,
@@ -1974,14 +2028,17 @@
                 addItemRow();
             }
 
-            // Populate Subtractive Row if present
-            const subAmt = parseFloat(billToEdit.subtractive_amount) || 0;
-            if (subAmt > 0 || billToEdit.subtractive_label) {
-                toggleSubtractiveRow();
-                document.getElementById('subtractive-label').value = billToEdit.subtractive_label || 'Advance Paid';
-                document.getElementById('subtractive-amount').value = subAmt > 0 ? subAmt : '';
+            // Populate Subtractive Rows
+            clearSubtractiveRows();
+            if (billToEdit.subtractive_rows && Array.isArray(billToEdit.subtractive_rows) && billToEdit.subtractive_rows.length > 0) {
+                billToEdit.subtractive_rows.forEach(sr => {
+                    addSubtractiveRow(sr.label || 'Advance Paid', sr.amount > 0 ? sr.amount : '');
+                });
             } else {
-                removeSubtractiveRow();
+                const subAmt = parseFloat(billToEdit.subtractive_amount) || 0;
+                if (subAmt > 0 || billToEdit.subtractive_label) {
+                    addSubtractiveRow(billToEdit.subtractive_label || 'Advance Paid', subAmt > 0 ? subAmt : '');
+                }
             }
 
             recalcTotal();
@@ -2019,20 +2076,36 @@
                 });
             }
 
-            let subAmt = parseFloat(bill.subtractive_amount) || 0;
-            let subLabel = bill.subtractive_label || 'Advance Paid';
-            let finalTotal = subAmt > 0 ? Math.max(0, subtotal - subAmt) : (bill.amount !== undefined && bill.amount !== null && !isNaN(parseFloat(bill.amount)) ? parseFloat(bill.amount) : subtotal);
+            let subRows = [];
+            if (bill.subtractive_rows && Array.isArray(bill.subtractive_rows) && bill.subtractive_rows.length > 0) {
+                subRows = bill.subtractive_rows.filter(r => (parseFloat(r.amount) || 0) > 0);
+            } else {
+                let legacyAmt = parseFloat(bill.subtractive_amount) || 0;
+                if (legacyAmt > 0) {
+                    subRows = [{ label: bill.subtractive_label || 'Advance Paid', amount: legacyAmt }];
+                }
+            }
 
-            if (subAmt > 0) {
+            let totalDeductionAmt = subRows.reduce((acc, r) => acc + (parseFloat(r.amount) || 0), 0);
+            let finalTotal = totalDeductionAmt > 0 ? Math.max(0, subtotal - totalDeductionAmt) : (bill.amount !== undefined && bill.amount !== null && !isNaN(parseFloat(bill.amount)) ? parseFloat(bill.amount) : subtotal);
+
+            if (subRows.length > 0) {
                 itemsRowsHtml += `
                     <tr style="border-top: 1.5px solid #000; font-weight: bold;">
                         <td colspan="3" style="text-align: right; padding-right: 10px;">SUB TOTAL (In INR)</td>
                         <td style="text-align: right;">₹${subtotal.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
                     </tr>
-                    <tr style="font-weight: bold; color: #D32F2F;">
-                        <td colspan="3" style="text-align: right; padding-right: 10px;">Less: ${subLabel}</td>
-                        <td style="text-align: right;">- ₹${subAmt.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
-                    </tr>
+                `;
+                subRows.forEach(sr => {
+                    let amt = parseFloat(sr.amount) || 0;
+                    itemsRowsHtml += `
+                        <tr style="font-weight: bold; color: #D32F2F;">
+                            <td colspan="3" style="text-align: right; padding-right: 10px;">Less: ${sr.label || 'Advance Paid'}</td>
+                            <td style="text-align: right;">- ₹${amt.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                        </tr>
+                    `;
+                });
+                itemsRowsHtml += `
                     <tr style="border-top: 1.5px solid #000; border-bottom: 2px solid #000; font-weight: 900; font-size: 13px;">
                         <td colspan="3" style="text-align: right; padding-right: 10px;">FINAL TOTAL (In INR)</td>
                         <td style="text-align: right;">₹${finalTotal.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
@@ -2089,7 +2162,7 @@
 
                     <div class="desktop-footer-box">
                         <div>
-                            <div style="font-size:12px;">${subAmt > 0 ? 'Final Total Amount:' : 'Grand Total Amount:'}</div>
+                            <div style="font-size:12px;">${totalDeductionAmt > 0 ? 'Final Total Amount:' : 'Grand Total Amount:'}</div>
                             <div style="font-size:22px; font-weight:900; color:#000;">₹${finalTotal.toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
                         </div>
                         <div class="desktop-sig-box">
@@ -2147,6 +2220,10 @@
                     c_name: bill.c_name,
                     c_phone: bill.c_phone,
                     amount: bill.amount,
+                    subtotal_amount: bill.subtotal_amount || bill.amount,
+                    subtractive_rows: bill.subtractive_rows || [],
+                    subtractive_label: bill.subtractive_label || "",
+                    subtractive_amount: bill.subtractive_amount || 0,
                     notes: bill.notes || "",
                     date: bill.date,
                     items: bill.items || [],
@@ -2195,6 +2272,20 @@
                                 itemsArr = typeof sb['Items JSON'] === 'string' ? JSON.parse(sb['Items JSON']) : (sb['Items JSON'] || []);
                             } catch(err) { itemsArr = []; }
 
+                            let subRowsArr = [];
+                            if (sb['Subtractive Rows JSON'] || sb['subtractive_rows']) {
+                                try {
+                                    let raw = sb['Subtractive Rows JSON'] || sb['subtractive_rows'];
+                                    subRowsArr = typeof raw === 'string' ? JSON.parse(raw) : raw;
+                                } catch(e){}
+                            }
+                            if ((!subRowsArr || subRowsArr.length === 0) && (parseFloat(sb['subtractive_amount'] || sb['Subtractive Amount']) > 0)) {
+                                subRowsArr = [{
+                                    label: sb['subtractive_label'] || sb['Subtractive Label'] || 'Advance Paid',
+                                    amount: parseFloat(sb['subtractive_amount'] || sb['Subtractive Amount'])
+                                }];
+                            }
+
                             bills.unshift({
                                 bill_id: sbId,
                                 b_num: sbNum,
@@ -2205,7 +2296,10 @@
                                 date: sb['Created Date'] ? String(sb['Created Date']).substring(0, 10) : '',
                                 synced: true,
                                 user_email: userEmail,
-                                items: itemsArr
+                                items: itemsArr,
+                                subtractive_rows: subRowsArr,
+                                subtractive_label: sb['subtractive_label'] || sb['Subtractive Label'] || '',
+                                subtractive_amount: parseFloat(sb['subtractive_amount'] || sb['Subtractive Amount'] || 0)
                             });
                             pulledCount++;
                         }

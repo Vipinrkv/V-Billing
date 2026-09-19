@@ -66,9 +66,41 @@ public class InvoicePdfGenerator {
             String cPhone = billObj.optString("c_phone", "N/A");
             String date = billObj.optString("date", "");
             double totalAmount = billObj.optDouble("amount", 0.0);
-            double subtractiveAmount = billObj.optDouble("subtractive_amount", 0.0);
-            String subtractiveLabel = billObj.optString("subtractive_label", "Advance Paid");
-            if (subtractiveLabel.trim().isEmpty()) subtractiveLabel = "Advance Paid";
+            
+            // Parse Subtractive Rows (Advance / Deductions)
+            class SubRow {
+                String label;
+                double amount;
+                SubRow(String l, double a) { this.label = l; this.amount = a; }
+            }
+            List<SubRow> subtractiveList = new ArrayList<>();
+            JSONArray subRowsArr = billObj.optJSONArray("subtractive_rows");
+            if (subRowsArr != null && subRowsArr.length() > 0) {
+                for (int i = 0; i < subRowsArr.length(); i++) {
+                    JSONObject sObj = subRowsArr.optJSONObject(i);
+                    if (sObj != null) {
+                        double amt = sObj.optDouble("amount", 0.0);
+                        String lbl = sObj.optString("label", "Advance Paid").trim();
+                        if (lbl.isEmpty()) lbl = "Advance Paid";
+                        if (amt > 0) {
+                            subtractiveList.add(new SubRow(lbl, amt));
+                        }
+                    }
+                }
+            } else {
+                double legacyAmt = billObj.optDouble("subtractive_amount", 0.0);
+                String legacyLbl = billObj.optString("subtractive_label", "Advance Paid").trim();
+                if (legacyLbl.isEmpty()) legacyLbl = "Advance Paid";
+                if (legacyAmt > 0) {
+                    subtractiveList.add(new SubRow(legacyLbl, legacyAmt));
+                }
+            }
+
+            double totalSubtractive = 0.0;
+            for (SubRow sr : subtractiveList) {
+                totalSubtractive += sr.amount;
+            }
+
             JSONArray itemsArray = billObj.optJSONArray("items");
 
             int currentY = MARGIN;
@@ -226,8 +258,8 @@ public class InvoicePdfGenerator {
                 }
             }
 
-            // Total Section (Subtotal, Subtractive Row, and Final Total)
-            if (subtractiveAmount > 0) {
+            // Total Section (Subtotal, Subtractive Rows, and Final Total)
+            if (!subtractiveList.isEmpty()) {
                 // 1. Sub Total Row
                 canvas.drawRect(col0X, currentY, col4X, currentY + rowHeight, paintBorder);
                 canvas.drawLine(col3X, currentY, col3X, currentY + rowHeight, paintBorder);
@@ -239,15 +271,17 @@ public class InvoicePdfGenerator {
                 canvas.drawText(String.format(Locale.US, "₹ %,.2f", itemsSubtotal), col4X - 8, currentY + 14, paintText);
                 currentY += rowHeight;
 
-                // 2. Subtractive Row
-                canvas.drawRect(col0X, currentY, col4X, currentY + rowHeight, paintBorder);
-                canvas.drawLine(col3X, currentY, col3X, currentY + rowHeight, paintBorder);
-                canvas.drawText("Less: " + subtractiveLabel + "  ", col3X - 10, currentY + 14, paintText);
-                canvas.drawText(String.format(Locale.US, "- ₹ %,.2f", subtractiveAmount), col4X - 8, currentY + 14, paintText);
-                currentY += rowHeight;
+                // 2. Subtractive Rows
+                for (SubRow sr : subtractiveList) {
+                    canvas.drawRect(col0X, currentY, col4X, currentY + rowHeight, paintBorder);
+                    canvas.drawLine(col3X, currentY, col3X, currentY + rowHeight, paintBorder);
+                    canvas.drawText("Less: " + sr.label + "  ", col3X - 10, currentY + 14, paintText);
+                    canvas.drawText(String.format(Locale.US, "- ₹ %,.2f", sr.amount), col4X - 8, currentY + 14, paintText);
+                    currentY += rowHeight;
+                }
 
                 // 3. Final Net Total Row
-                double finalTotal = Math.max(0, itemsSubtotal - subtractiveAmount);
+                double finalTotal = Math.max(0, itemsSubtotal - totalSubtractive);
                 canvas.drawRect(col0X, currentY, col4X, currentY + rowHeight, paintBorder);
                 canvas.drawLine(col3X, currentY, col3X, currentY + rowHeight, paintBorder);
                 paintText.setTextSize(10f);

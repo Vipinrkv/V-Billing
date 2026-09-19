@@ -110,19 +110,70 @@ class ItemRowWidget(MDBoxLayout):
         return None
 
 
+class SubtractiveRowWidget(MDBoxLayout):
+    def __init__(self, label="Advance Paid", amount="", on_remove=None, on_change=None, **kwargs):
+        super().__init__(**kwargs)
+        self.orientation = 'horizontal'
+        self.spacing = dp(8)
+        self.size_hint_y = None
+        self.height = dp(54)
+        self.on_remove = on_remove
+        self.on_change = on_change
+
+        self.label_field = MDTextField(
+            text=str(label),
+            hint_text="Label (e.g. Advance / Discount)",
+            size_hint_x=0.55,
+            **TEXT_FIELD_KWARGS
+        )
+        self.amount_field = MDTextField(
+            text=str(amount) if amount else "",
+            hint_text="Amount (₹)",
+            size_hint_x=0.35,
+            input_filter="float",
+            **TEXT_FIELD_KWARGS
+        )
+        remove_btn = MDIconButton(
+            icon="close-circle-outline",
+            theme_icon_color="Custom",
+            icon_color=(1, 0.4, 0.4, 1),
+            size_hint_x=None,
+            width=dp(40),
+            on_release=lambda x: on_remove(self) if on_remove else None
+        )
+        if on_change:
+            self.label_field.bind(text=lambda inst, val: on_change())
+            self.amount_field.bind(text=lambda inst, val: on_change())
+
+        self.add_widget(self.label_field)
+        self.add_widget(self.amount_field)
+        self.add_widget(remove_btn)
+
+    def get_data(self):
+        lbl = self.label_field.text.strip()
+        try:
+            amt = float(self.amount_field.text or 0.0)
+        except ValueError:
+            amt = 0.0
+        if amt > 0 or lbl:
+            return {"label": lbl or "Advance Paid", "amount": amt}
+        return None
+
+
 class CreateBillScreen(MDScreen):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         self.db = LocalDB()
         self.item_rows = []
+        self.subtractive_rows = []
         self.dialog = None
         self.editing_bill_id = None
-        self.has_subtractive = False
         self.build_ui()
 
     def build_ui(self):
         self.clear_widgets()
         self.item_rows.clear()
+        self.subtractive_rows.clear()
 
         main_layout = MDBoxLayout(orientation='vertical', padding=dp(12), spacing=dp(10))
 
@@ -228,38 +279,34 @@ class CreateBillScreen(MDScreen):
         for i in range(3):
             self.add_item_row(recalculate=False)
 
-        # Subtractive Row Section
+        # Subtractive Rows Section
         self.subtractive_card = MDCard(
             orientation='vertical',
             padding=dp(12),
-            spacing=dp(10),
+            spacing=dp(8),
             size_hint_y=None,
-            height=dp(120),
             md_bg_color=THEME_CARD_BG,
             radius=[dp(8)]
         )
+        self.subtractive_card.bind(minimum_height=self.subtractive_card.setter('height'))
         sub_hdr = MDBoxLayout(orientation='horizontal', size_hint_y=None, height=dp(30))
-        sub_hdr.add_widget(MDLabel(text="➖ Subtractive Row (Advance / Discount)", font_style="Caption", bold=True, theme_text_color="Custom", text_color=COLOR_AZURE_BLUE))
+        sub_hdr.add_widget(MDLabel(text="➖ Subtractive Rows (Advance / Discount)", font_style="Caption", bold=True, theme_text_color="Custom", text_color=COLOR_AZURE_BLUE))
+        btn_add_sub = MDRectangleFlatButton(
+            text="+ Add Deduction",
+            font_size=dp(10),
+            size_hint_x=None,
+            width=dp(130),
+            theme_text_color="Custom",
+            text_color=COLOR_AZURE_BLUE,
+            line_color=COLOR_AZURE_BLUE,
+            on_release=lambda x: self.add_subtractive_row()
+        )
+        sub_hdr.add_widget(btn_add_sub)
         self.subtractive_card.add_widget(sub_hdr)
 
-        sub_row_fields = MDBoxLayout(orientation='horizontal', spacing=dp(8), size_hint_y=None, height=dp(54))
-        self.subtractive_label_field = MDTextField(
-            text="Advance Paid",
-            hint_text="Label (e.g. Advance Paid)",
-            size_hint_x=0.60,
-            **TEXT_FIELD_KWARGS
-        )
-        self.subtractive_amount_field = MDTextField(
-            text="",
-            hint_text="Amount (₹)",
-            size_hint_x=0.40,
-            input_filter="float",
-            **TEXT_FIELD_KWARGS
-        )
-        self.subtractive_amount_field.bind(text=self.recalculate_total)
-        sub_row_fields.add_widget(self.subtractive_label_field)
-        sub_row_fields.add_widget(self.subtractive_amount_field)
-        self.subtractive_card.add_widget(sub_row_fields)
+        self.subtractive_container = MDBoxLayout(orientation='vertical', spacing=dp(6), size_hint_y=None)
+        self.subtractive_container.bind(minimum_height=self.subtractive_container.setter('height'))
+        self.subtractive_card.add_widget(self.subtractive_container)
 
         form_box.add_widget(self.subtractive_card)
 
@@ -329,6 +376,24 @@ class CreateBillScreen(MDScreen):
             self.items_container.remove_widget(row)
             self.recalculate_total()
 
+    def add_subtractive_row(self, label="Advance Paid", amount="", recalculate=True):
+        row = SubtractiveRowWidget(
+            label=label,
+            amount=amount,
+            on_remove=self.remove_subtractive_row,
+            on_change=self.recalculate_total
+        )
+        self.subtractive_rows.append(row)
+        self.subtractive_container.add_widget(row)
+        if recalculate:
+            self.recalculate_total()
+
+    def remove_subtractive_row(self, row):
+        if row in self.subtractive_rows:
+            self.subtractive_rows.remove(row)
+            self.subtractive_container.remove_widget(row)
+            self.recalculate_total()
+
     def recalculate_total(self, *args):
         subtotal = 0.0
         for row in self.item_rows:
@@ -336,12 +401,13 @@ class CreateBillScreen(MDScreen):
             if data:
                 subtotal += data.get('amount', 0)
         
-        try:
-            sub_amt = float(self.subtractive_amount_field.text or 0.0)
-        except ValueError:
-            sub_amt = 0.0
+        total_deductions = 0.0
+        for s_row in self.subtractive_rows:
+            s_data = s_row.get_data()
+            if s_data:
+                total_deductions += s_data.get('amount', 0.0)
 
-        final_total = max(0.0, subtotal - sub_amt)
+        final_total = max(0.0, subtotal - total_deductions)
         self.subtotal_label.text = f"₹{subtotal:,.2f}"
         self.total_label.text = f"₹{final_total:,.2f}"
 
@@ -439,11 +505,29 @@ class CreateBillScreen(MDScreen):
         else:
             self.add_item_row(recalculate=False)
 
-        # Load Subtractive fields
-        sub_amt = float(bill.get('subtractive_amount', 0.0) or 0.0)
-        sub_lbl = bill.get('subtractive_label', 'Advance Paid')
-        self.subtractive_label_field.text = sub_lbl if sub_lbl else 'Advance Paid'
-        self.subtractive_amount_field.text = str(sub_amt) if sub_amt > 0 else ""
+        # Load Subtractive rows
+        for r in list(self.subtractive_rows):
+            self.remove_subtractive_row(r)
+
+        sub_rows = bill.get('subtractive_rows') or []
+        if isinstance(sub_rows, str):
+            try:
+                sub_rows = json.loads(sub_rows)
+            except Exception:
+                sub_rows = []
+
+        if sub_rows:
+            for sr in sub_rows:
+                self.add_subtractive_row(
+                    label=sr.get('label', 'Advance Paid'),
+                    amount=sr.get('amount', ''),
+                    recalculate=False
+                )
+        else:
+            sub_amt = float(bill.get('subtractive_amount', 0.0) or 0.0)
+            sub_lbl = bill.get('subtractive_label', 'Advance Paid') or 'Advance Paid'
+            if sub_amt > 0:
+                self.add_subtractive_row(label=sub_lbl, amount=str(sub_amt), recalculate=False)
 
         self.recalculate_total()
 
@@ -460,12 +544,17 @@ class CreateBillScreen(MDScreen):
                 items.append(data)
 
         subtotal_amt = sum([i['amount'] for i in items])
-        try:
-            sub_amt = float(self.subtractive_amount_field.text or 0.0)
-        except ValueError:
-            sub_amt = 0.0
-        sub_lbl = self.subtractive_label_field.text.strip() or "Advance Paid"
-        final_total = max(0.0, subtotal_amt - sub_amt)
+        
+        sub_rows_data = []
+        for s_row in self.subtractive_rows:
+            d = s_row.get_data()
+            if d and d.get('amount', 0) > 0:
+                sub_rows_data.append(d)
+
+        total_sub_amt = sum(r['amount'] for r in sub_rows_data)
+        sub_labels = [r['label'] for r in sub_rows_data]
+        sub_lbl = ", ".join(sub_labels) if sub_labels else ("Advance Paid" if total_sub_amt > 0 else "")
+        final_total = max(0.0, subtotal_amt - total_sub_amt)
 
         if not c_name or not items or subtotal_amt <= 0:
             self.show_dialog("Missing Information", "Please enter Customer Name and at least one line item with a price.")
@@ -486,7 +575,8 @@ class CreateBillScreen(MDScreen):
                 due_date=due_date_str,
                 items_json=items_json,
                 subtractive_label=sub_lbl,
-                subtractive_amount=sub_amt
+                subtractive_amount=total_sub_amt,
+                subtractive_rows=sub_rows_data
             )
             dialog_msg = f"Invoice {b_num} updated successfully."
             self.editing_bill_id = None
@@ -505,7 +595,8 @@ class CreateBillScreen(MDScreen):
                 items_json=items_json,
                 synced=False,
                 subtractive_label=sub_lbl,
-                subtractive_amount=sub_amt
+                subtractive_amount=total_sub_amt,
+                subtractive_rows=sub_rows_data
             )
             dialog_msg = f"Invoice {b_num} has been saved locally offline.\n\nBackground cloud sync initiated."
 

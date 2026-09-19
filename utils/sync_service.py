@@ -53,6 +53,10 @@ class SyncService:
                 except Exception:
                     items = []
 
+                sub_rows = bill.get("subtractive_rows") or []
+                sub_amt = float(bill.get("subtractive_amount", 0) or 0)
+                sub_lbl = str(bill.get("subtractive_label", "") or "")
+
                 payload = {
                     "action": "push",
                     "user_email": user_email,
@@ -65,6 +69,9 @@ class SyncService:
                     "notes": notes,
                     "date": date_str,
                     "items": items,
+                    "subtractive_rows": sub_rows,
+                    "subtractive_amount": sub_amt,
+                    "subtractive_label": sub_lbl,
                     "sheet_id": sheet_id,
                     "sheet_url": sheet_url
                 }
@@ -98,6 +105,14 @@ class SyncService:
                         sb_num = sb.get("Bill Number") or sb.get("Bill ID")
 
                         if (sb_id and sb_id not in local_ids) and (sb_num and sb_num not in local_numbers):
+                            raw_sub = sb.get("Subtractive Rows JSON") or sb.get("subtractive_rows")
+                            sub_rows_pulled = []
+                            if raw_sub:
+                                try:
+                                    sub_rows_pulled = json.loads(raw_sub) if isinstance(raw_sub, str) else raw_sub
+                                except Exception:
+                                    sub_rows_pulled = []
+
                             local_db.add_bill(
                                 bill_id=sb_id,
                                 user_email=sb.get("User Email", user_email),
@@ -108,7 +123,10 @@ class SyncService:
                                 description=sb.get("Description", ""),
                                 due_date=sb.get("Due Date", ""),
                                 items_json=sb.get("Items JSON", "[]"),
-                                synced=True
+                                synced=True,
+                                subtractive_label=sb.get("subtractive_label", ""),
+                                subtractive_amount=float(sb.get("subtractive_amount", 0) or 0),
+                                subtractive_rows=sub_rows_pulled
                             )
                             pulled_count += 1
             except Exception as pull_err:

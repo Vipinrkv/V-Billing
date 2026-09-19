@@ -140,9 +140,11 @@ function doPost(e) {
       billSheet.appendRow([
         "Bill ID", "User Email", "Business Name", "Bill Number", 
         "Client Name", "Client Email", "Amount", "Description", 
-        "Created Date", "Items JSON", "Subtractive Label", "Subtractive Amount"
+        "Created Date", "Items JSON", "Subtractive Label", "Subtractive Amount", "Subtractive Rows JSON"
       ]);
       billSheet.getRange("1:1").setFontWeight("bold").setBackground("#CFE2F3");
+    } else if (billSheet.getLastColumn() < 13) {
+      billSheet.getRange(1, 13).setValue("Subtractive Rows JSON").setFontWeight("bold").setBackground("#CFE2F3");
     }
 
     if (action === "push") {
@@ -156,6 +158,22 @@ function doPost(e) {
         }
       }
 
+      var subRows = data.subtractive_rows || [];
+      var subAmt = Number(data.subtractive_amount) || 0;
+      var subLbl = data.subtractive_label || "";
+      if (subRows.length > 0 && !subAmt) {
+        for (var s = 0; s < subRows.length; s++) {
+          subAmt += Number(subRows[s].amount) || 0;
+        }
+      }
+      if (subRows.length > 0 && !subLbl) {
+        var lbls = [];
+        for (var s = 0; s < subRows.length; s++) {
+          if (subRows[s].label) lbls.push(subRows[s].label);
+        }
+        subLbl = lbls.join(", ");
+      }
+
       var rowData = [
         data.bill_id || data.b_num,
         data.user_email || "",
@@ -167,8 +185,9 @@ function doPost(e) {
         data.notes || "",
         data.date || new Date().toISOString().substring(0,10),
         JSON.stringify(data.items || []),
-        data.subtractive_label || "",
-        data.subtractive_amount || 0
+        subLbl,
+        subAmt,
+        JSON.stringify(subRows)
       ];
 
       if (foundRow > 0) {
@@ -203,7 +222,8 @@ function doPost(e) {
             "Created Date": values[i][8],
             "Items JSON": values[i][9],
             "subtractive_label": values[i][10] || "",
-            "subtractive_amount": values[i][11] || 0
+            "subtractive_amount": values[i][11] || 0,
+            "Subtractive Rows JSON": values[i][12] || ""
           });
         }
       }
