@@ -41,6 +41,7 @@ def build_android_apk():
     orig_apk = 'Vishwakarma-Billing.apk'
     backup_apk = 'Vishwakarma-Billing-Original.apk'
     universal_apk = 'Vishwakarma-Billing-Universal.apk'
+    v_billing_apk = 'V-Billing.apk'
 
     if os.path.exists(orig_apk) and not os.path.exists(backup_apk):
         shutil.copy(orig_apk, backup_apk)
@@ -49,9 +50,11 @@ def build_android_apk():
     if os.path.exists(apk_src):
         shutil.copy(apk_src, universal_apk)
         shutil.copy(apk_src, orig_apk)
+        shutil.copy(apk_src, v_billing_apk)
         print("\n===========================================")
         print(f"SUCCESS! Universal APK Created: {os.path.abspath(universal_apk)}")
         print(f"Updated Main APK: {os.path.abspath(orig_apk)}")
+        print(f"Updated V-Billing APK: {os.path.abspath(v_billing_apk)}")
         print(f"Size: {os.path.getsize(universal_apk) / (1024*1024):.2f} MB")
         print("===========================================")
         return True

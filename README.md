@@ -157,7 +157,8 @@ Pre-compiled Android APK binaries (`V-Billing.apk`) are located in the repositor
 | :--- | :--- | :--- | :--- |
 | **`v1.0.0`** | July 2026 | Android 7.0+ (API 24+) | Initial migration from Streamlit web app to KivyMD native Android. Offline JSON saving & ReportLab PDF generator. |
 | **`v1.1.0`** | July 2026 | Android 7.0+ (API 24+) | Mobile screen auto-scaling & exact 8-hex color theme integration (`#0D47A1`, `#2196F3`, `#90CAF9`, `#E3F2FD`, `#2C5EAD`, `#1591DC`, `#4BB8FA`, `#C4E2F5`). |
-| **`v1.2.0`** *(Current)* | July 2026 | Android 7.0+ (API 24+) | **Bi-Directional Cloud Sync** (Push & Pull from Google Sheets), **Full Invoice Details Modal Viewer**, **Structured Recent Invoices**, **Leading Input Field Icons**, and **Auto-Refreshing Tab Navigation**. |
+| **`v1.2.0`** | July 2026 | Android 7.0+ (API 24+) | **Bi-Directional Cloud Sync** (Push & Pull from Google Sheets), **Full Invoice Details Modal Viewer**, **Structured Recent Invoices**, **Leading Input Field Icons**, and **Auto-Refreshing Tab Navigation**. |
+| **`v1.7.0`** *(Current)* | August 2026 | Android 7.0+ (API 24+) | **Multiple Subtractive Rows Support** (unlimited advances, discounts, and deductions across Web & Android App, Kivy Desktop, and PDF generators), updated Canvas & ReportLab drawing, and Google Sheets synchronization. |
 
 ### 🛠️ Building APK from Source
 To build the latest APK locally using Gradle:
